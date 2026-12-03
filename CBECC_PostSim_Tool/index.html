@@ -11,11 +11,11 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lato:wght@300;400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Chart.js 4.4.1 (offline local bundle) -->
+  <script src="assets/chart.umd.min.js"></script>
   <!-- SheetJS for Native Excel (.xlsx) Export (offline local bundle) -->
   <script src="assets/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="index.css?v=2.6">
+  <link rel="stylesheet" href="index.css?v=2.7">
 </head>
 
 <body class="light-theme">
@@ -53,6 +53,14 @@
             <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
           <span>Simulation Results</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-view="targets-view" id="nav-btn-targets">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="6"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+          </svg>
+          <span>Energy Targets</span>
         </button>
         <button type="button" class="nav-tab-btn" data-view="qc-view" id="nav-btn-qc">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -202,12 +210,12 @@
         <section class="card scenario-areas-card">
           <div class="card-header">
             <div class="card-title-group">
-              <h2>Building Area &amp; Utility Cost &amp; Category Mapping</h2>
+              <h2>Building Area &amp; Category Mapping</h2>
             </div>
             <span class="table-subtitle">Set building area for EUI and customize how non-zero EAp2-4/5 categories map to plot end-uses</span>
           </div>
 
-          <div class="section-2-grid">
+          <div class="section-2-grid results-section-2-grid">
             <!-- Subcol A: Building Areas -->
             <div class="section-2-col building-areas-subcol">
               <div class="subcard-header">
@@ -217,24 +225,7 @@
               <div id="scenario-areas" class="scenario-areas"></div>
             </div>
 
-            <div class="section-2-col utility-cost-subcol">
-              <div class="subcard-header">
-                <h4 class="subcard-title">Utility Cost</h4>
-                <span class="subcard-hint">Used for annual energy cost and savings</span>
-              </div>
-              <div class="utility-cost-fields">
-                <div class="utility-cost-field">
-                  <label for="electricity-cost-rate">Electricity ($/kWh)</label>
-                  <input id="electricity-cost-rate" type="number" min="0" step="0.0001" value="0.1013" required />
-                </div>
-                <div class="utility-cost-field">
-                  <label for="natural-gas-cost-rate">Natural Gas ($/therm)</label>
-                  <input id="natural-gas-cost-rate" type="number" min="0" step="0.001" value="1.283" required />
-                </div>
-              </div>
-            </div>
-
-            <!-- Subcol C: Category Mapping -->
+            <!-- Subcol B: Category Mapping -->
             <div class="section-2-col category-mapping-subcol">
               <div class="subcard-header">
                 <div class="subcard-title-group">
@@ -251,34 +242,7 @@
 
         <!-- Scenario Selection -->
         <section id="scenarios-container" class="card scenarios-container hidden" aria-label="Scenario selection">
-          <div id="pair-scenario-controls" class="scenario-selection-row">
-            <strong class="scenario-selection-title">Scenarios</strong>
-            <label class="scenario-select-label" for="baseline-case-select">Baseline
-              <select id="baseline-case-select" class="select-dropdown scenario-select"></select>
-            </label>
-            <label class="scenario-select-label" for="proposed-case-select">Proposed
-              <select id="proposed-case-select" class="select-dropdown scenario-select"></select>
-            </label>
-            <button type="button" id="compare-multiple-btn" class="btn-link">Compare multiple…</button>
-            <details id="pair-savings-details" class="pair-savings-details">
-              <summary id="pair-savings-summary">Energy reduction — · Cost reduction —</summary>
-              <div class="pair-savings-table-wrap">
-                <table id="pair-savings-table" class="pair-savings-table">
-                  <thead>
-                    <tr>
-                      <th></th>
-                      <th>Baseline</th>
-                      <th>Proposed</th>
-                      <th>Savings</th>
-                      <th>% Reduction</th>
-                    </tr>
-                  </thead>
-                  <tbody id="pair-savings-body"></tbody>
-                </table>
-              </div>
-            </details>
-          </div>
-          <div id="multi-scenario-controls" class="scenario-selection-row hidden">
+          <div id="multi-scenario-controls" class="scenario-selection-row">
             <strong class="scenario-selection-title">Scenarios</strong>
             <label class="scenario-select-label" for="multi-baseline-select">Baseline
               <select id="multi-baseline-select" class="select-dropdown scenario-select"></select>
@@ -287,7 +251,6 @@
               <summary id="multi-case-summary">Select cases</summary>
               <div id="multi-case-options" class="multi-case-options"></div>
             </details>
-            <button type="button" id="pair-scenario-btn" class="btn-link">Baseline vs. proposed</button>
           </div>
         </section>
 
@@ -537,7 +500,320 @@
       </main>
     </div> <!-- /#compliance-view -->
 
-    <!-- View 2: Model QC Container -->
+    <!-- View 2: Energy Targets Container -->
+    <div id="targets-view" class="view-container hidden">
+      <!-- 2.1 Select Model Run Folder & Files -->
+      <section class="card source-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Select Model Run Folder &amp; Files</h2>
+          </div>
+          <div class="quick-tips">
+            <span>Shared with Simulation Results · <strong>ab1–ab4, ap</strong></span>
+          </div>
+        </div>
+
+        <div class="source-selection-grid">
+          <div class="source-group source-group-required">
+            <div class="source-group-label">Required for Results <span>(select either or both)</span></div>
+            <div class="source-group-items source-group-items-required">
+              <div class="selection-slot" id="targets-slot-csv">
+                <div class="slot-header">
+                  <h4>Results CSV</h4>
+                  <button type="button" class="slot-clear-btn hidden" id="targets-clear-csv-btn" title="Clear Results CSV">×</button>
+                </div>
+                <div class="compact-drop-zone" id="targets-drop-zone-csv">
+                  <input type="file" id="targets-browser-csv-input" accept=".csv" class="hidden-file-input" />
+                  <div class="compact-drop-content">
+                    <div class="compact-drop-icon">📊</div>
+                    <div class="compact-drop-label" id="targets-csv-status-label">Drop CSV or choose</div>
+                    <div class="compact-slot-actions">
+                      <button type="button" id="targets-browse-csv-btn" class="btn btn-sm btn-primary">Browse CSV</button>
+                      <button type="button" id="targets-load-sample-csv-btn" class="btn btn-sm btn-outline"
+                        title="Load sample example_project_folder - Results.csv">Sample</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="and-or-connector" aria-label="and or">
+                <span class="and-or-pill">AND / OR</span>
+              </div>
+
+              <div class="selection-slot" id="targets-slot-folder">
+                <div class="slot-header">
+                  <h4>Model Run Folder</h4>
+                  <button type="button" class="slot-clear-btn hidden" id="targets-clear-folder-btn" title="Clear Model Run Folder">×</button>
+                </div>
+                <div class="compact-drop-zone" id="targets-drop-zone-folder">
+                  <input type="file" id="targets-browser-folder-input" webkitdirectory directory multiple class="hidden-file-input" />
+                  <div class="compact-drop-content">
+                    <div class="compact-drop-icon">📁</div>
+                    <div class="compact-drop-label" id="targets-folder-status-label">Drop model run folder</div>
+                    <div class="compact-slot-actions">
+                      <button type="button" id="targets-browse-folder-btn" class="btn btn-sm btn-primary">Browse Folder</button>
+                      <button type="button" id="targets-load-sample-folder-btn" class="btn btn-sm btn-outline"
+                        title="Load sample example_project_folder">Sample</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="source-group source-group-eui targets-disabled-group" aria-disabled="true">
+            <div class="source-group-label">For EUI Comparison <span>(not used on this tab)</span></div>
+            <div class="source-group-items source-group-items-eui">
+              <div class="selection-slot">
+                <div class="slot-header"><h4>CBECC Model Workbook</h4></div>
+                <div class="compact-drop-zone">
+                  <div class="compact-drop-content">
+                    <div class="compact-drop-icon">📗</div>
+                    <div class="compact-drop-label">Not used on this tab</div>
+                    <div class="compact-slot-actions">
+                      <button type="button" class="btn btn-sm btn-primary" disabled>Browse .xlsm</button>
+                      <button type="button" class="btn btn-sm btn-outline" disabled>Sample</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="selection-slot">
+                <div class="slot-header"><h4>EUI Comparison Workbook</h4></div>
+                <div class="compact-drop-zone">
+                  <div class="compact-drop-content">
+                    <div class="compact-drop-icon">📈</div>
+                    <div class="compact-drop-label">Not used on this tab</div>
+                    <div class="compact-slot-actions">
+                      <button type="button" class="btn btn-sm btn-primary" disabled>Browse .xlsx</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.2 Standard & Utility Cost & Building Area Type -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Standard &amp; Utility Cost &amp; Building Area Type</h2>
+          </div>
+          <span class="table-subtitle">Select compliance standard, utility &amp; GHG rates, and building area BPF breakdown</span>
+        </div>
+
+        <div class="section-2-grid targets-section-2-grid">
+          <!-- Left: Standard -->
+          <div class="section-2-col">
+            <div class="subcard-header">
+              <h4 class="subcard-title">Standard</h4>
+              <span id="targets-metric-note" class="subcard-hint">Metric: site energy, two checks</span>
+            </div>
+            <div class="utility-cost-fields">
+              <div class="utility-cost-field">
+                <label for="targets-standard-select">Compliance Standard</label>
+                <select id="targets-standard-select" class="select-dropdown"></select>
+              </div>
+              <div class="utility-cost-field hidden" id="targets-climate-zone-wrap">
+                <label for="targets-climate-zone-select">Climate Zone (ASHRAE 90.1-2019)</label>
+                <select id="targets-climate-zone-select" class="select-dropdown"></select>
+              </div>
+              <div class="utility-cost-field">
+                <label for="targets-conditioned-area">Net Conditioned Area (ft²)</label>
+                <input id="targets-conditioned-area" type="number" min="0" step="1" placeholder="From loaded model" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle: Utility Cost & GHG Factors -->
+          <div class="section-2-col utility-cost-subcol">
+            <div class="subcard-header">
+              <h4 class="subcard-title">Utility Cost &amp; GHG Factors</h4>
+              <span class="subcard-hint">Used for energy cost, savings &amp; LEED v4.1 GHG</span>
+            </div>
+            <div class="utility-cost-fields">
+              <div class="utility-cost-field">
+                <label for="targets-elec-rate">Electricity ($/kWh)</label>
+                <input id="targets-elec-rate" type="number" min="0" step="0.0001" value="0.1013" />
+              </div>
+              <div class="utility-cost-field">
+                <label for="targets-gas-rate">Natural Gas ($/therm)</label>
+                <input id="targets-gas-rate" type="number" min="0" step="0.001" value="1.283" />
+              </div>
+              <div class="utility-cost-field">
+                <label for="targets-elec-ghg">Electricity GHG (lb CO₂e/MWh)</label>
+                <input id="targets-elec-ghg" type="number" min="0" step="0.001" value="635.267" />
+              </div>
+              <div class="utility-cost-field">
+                <label for="targets-gas-ghg">Natural Gas GHG (kg CO₂e/MBtu)</label>
+                <input id="targets-gas-ghg" type="number" min="0" step="0.01" value="53.11" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Building Area Type table -->
+          <div class="section-2-col">
+            <div class="subcard-header">
+              <h4 class="subcard-title">Building Area Type</h4>
+              <span id="targets-area-table-note" class="subcard-hint">Include enclosed parking garage area in the building area type(s) it serves.</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table targets-area-table">
+                <thead id="targets-area-table-head"></thead>
+                <tbody id="targets-area-table-body"></tbody>
+                <tfoot id="targets-area-table-foot"></tfoot>
+              </table>
+            </div>
+            <div id="targets-area-check" class="targets-area-check"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace revealed once scenarios are loaded -->
+      <div id="targets-workspace" class="targets-workspace hidden">
+        <!-- 2.3 Scenarios -->
+        <section class="card scenarios-container" aria-label="Energy target scenario selection">
+          <div class="scenario-selection-row">
+            <strong class="scenario-selection-title">Scenarios</strong>
+            <label class="scenario-select-label" for="targets-baseline-select">Baseline
+              <select id="targets-baseline-select" class="select-dropdown scenario-select"></select>
+            </label>
+            <label class="scenario-select-label" for="targets-proposed-select">Proposed
+              <select id="targets-proposed-select" class="select-dropdown scenario-select"></select>
+            </label>
+            <span class="subcard-hint">Independent of Results tab · Baseline required</span>
+          </div>
+        </section>
+
+        <!-- 2.4 Energy Target Calculation -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Energy Target Calculation</h2>
+            </div>
+            <span class="table-subtitle">Proposed model adjustments, end-use breakdown, and compliance checks</span>
+          </div>
+
+          <!-- Proposed Model Adjustments (3 sub-cards) -->
+          <div class="targets-adjustments-grid">
+            <div class="targets-adj-card">
+              <div class="subcard-header">
+                <h4 class="subcard-title">DHW Energy Adjustment</h4>
+                <span class="subcard-hint">Heat pump DHW modeled as electric resistance</span>
+              </div>
+              <div class="utility-cost-field">
+                <label for="targets-dhw-factor">Adjustment Factor (0.00 – 1.50)</label>
+                <input id="targets-dhw-factor" type="number" min="0" max="1.5" step="0.01" value="1.00" />
+              </div>
+              <p id="targets-dhw-note" class="targets-adj-note">Applied only to proposed Service Water Heating electricity.</p>
+            </div>
+
+            <div class="targets-adj-card">
+              <div class="subcard-header">
+                <h4 class="subcard-title">Solar PV</h4>
+                <span class="subcard-hint">On-site renewable generation</span>
+              </div>
+              <div class="targets-pv-inputs">
+                <div class="utility-cost-field">
+                  <label for="targets-pv-watts">W/ft²</label>
+                  <input id="targets-pv-watts" type="number" min="0" step="0.05" value="0.5" />
+                </div>
+                <div class="utility-cost-field">
+                  <label for="targets-pv-yield">kWh/kW-yr</label>
+                  <input id="targets-pv-yield" type="number" min="0" step="10" value="1000" />
+                </div>
+              </div>
+              <div class="targets-pv-override-row">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="targets-pv-override-cb" />
+                  <span class="checkmark"></span>
+                  Override (kWh/yr)
+                </label>
+                <input id="targets-pv-override-kwh" type="number" min="0" step="100" value="0" disabled />
+              </div>
+              <p id="targets-pv-result" class="targets-adj-note"></p>
+            </div>
+
+            <div class="targets-adj-card">
+              <div class="subcard-header">
+                <h4 class="subcard-title">Unregulated Loads</h4>
+                <span class="subcard-hint">Receptacle / process equipment rule</span>
+              </div>
+              <label class="custom-checkbox">
+                <input type="checkbox" id="targets-unreg-cb" />
+                <span class="checkmark"></span>
+                Claim unregulated load savings
+              </label>
+              <p id="targets-unreg-note" class="targets-adj-note"></p>
+            </div>
+          </div>
+
+          <!-- End-Use Table -->
+          <div class="table-wrapper targets-enduse-wrap">
+            <table class="data-table targets-enduse-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="cat-col">End-Use</th>
+                  <th rowspan="2" class="center-col">Regulated</th>
+                  <th colspan="5" class="scenario-group-header">Baseline</th>
+                  <th colspan="5" class="scenario-group-header">Proposed</th>
+                </tr>
+                <tr>
+                  <th class="num-col">Elec (kWh)</th>
+                  <th class="num-col">Gas (therms)</th>
+                  <th class="num-col">Total (MBtu)</th>
+                  <th class="num-col">EUI (kBtu/ft²)</th>
+                  <th class="num-col">Cost ($/ft²)</th>
+                  <th class="num-col">Elec (kWh)</th>
+                  <th class="num-col">Gas (therms)</th>
+                  <th class="num-col">Total (MBtu)</th>
+                  <th class="num-col">EUI (kBtu/ft²)</th>
+                  <th class="num-col">Cost ($/ft²)</th>
+                </tr>
+              </thead>
+              <tbody id="targets-enduse-body"></tbody>
+              <tfoot id="targets-enduse-foot"></tfoot>
+            </table>
+          </div>
+
+          <!-- Check Panels -->
+          <div id="targets-checks-container" class="targets-checks-container"></div>
+        </section>
+
+        <!-- 2.5 Target Charts -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Target Charts</h2>
+            </div>
+            <span class="table-subtitle">Performance vs. target, end-use intensity comparison, and path to target</span>
+          </div>
+          <div class="targets-charts-grid">
+            <div class="targets-chart-box targets-chart-wide">
+              <h4>Performance vs. Target</h4>
+              <div class="targets-canvas-wrap targets-canvas-short">
+                <canvas id="targets-chart-performance"></canvas>
+              </div>
+            </div>
+            <div class="targets-chart-box">
+              <h4>End-Use Comparison</h4>
+              <div class="targets-canvas-wrap">
+                <canvas id="targets-chart-enduse"></canvas>
+              </div>
+            </div>
+            <div class="targets-chart-box">
+              <h4>Path to Target (Waterfall)</h4>
+              <div class="targets-canvas-wrap">
+                <canvas id="targets-chart-waterfall"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div> <!-- /#targets-view -->
+
+    <!-- View 3: Model QC Container -->
     <div id="qc-view" class="view-container hidden">
       <!-- QC Ingestion & File Selection Card -->
       <section class="card source-card qc-source-card">
@@ -637,9 +913,10 @@
 
   </div>
 
-  <script src="qc_module.js?v=1.0"></script>
-  <script src="reports_module.js?v=1.0"></script>
-  <script src="app.js?v=2.9"></script>
+  <script src="targets_module.js?v=1.0"></script>
+  <script src="qc_module.js?v=1.1"></script>
+  <script src="reports_module.js?v=1.1"></script>
+  <script src="app.js?v=3.1"></script>
 </body>
 
 </html>

@@ -2,13 +2,16 @@
  * app.js - Building Energy Performance Rating Compliance Extractor & Dashboard
  */
 
-// Global Shared Project State across Compliance, Model QC, and Reports tabs
+// Global Shared Project State across Compliance, Energy Targets, Model QC, and Reports tabs
 window.CBECC_SHARED = window.CBECC_SHARED || {
   activeFolderPath: '',
   activeFolderName: '',
   activeWorkbookFile: null,
   sourceTab: '',
   filesList: null,
+  electricityCostRate: 0.1013,
+  naturalGasCostRate: 1.283,
+  appActions: null,
   setFolder: function (folderPath, folderName, sourceTab, files = null) {
     this.activeFolderPath = folderPath || '';
     this.activeFolderName = folderName || folderPath || '';
@@ -26,6 +29,24 @@ window.CBECC_SHARED = window.CBECC_SHARED || {
     this.sourceTab = sourceTab || '';
     if (window.QCModule && typeof window.QCModule.handleWorkbookFile === 'function') {
       window.QCModule.handleWorkbookFile(file);
+    }
+  },
+  setUtilityRates: function (elecRate, gasRate, sourceTab = '') {
+    if (Number.isFinite(elecRate) && elecRate >= 0) {
+      this.electricityCostRate = elecRate;
+      if (typeof state !== 'undefined') state.electricityCostRate = elecRate;
+    }
+    if (Number.isFinite(gasRate) && gasRate >= 0) {
+      this.naturalGasCostRate = gasRate;
+      if (typeof state !== 'undefined') state.naturalGasCostRate = gasRate;
+    }
+    if (sourceTab !== 'targets' && window.TargetsModule && typeof window.TargetsModule.onUtilityRatesUpdated === 'function') {
+      window.TargetsModule.onUtilityRatesUpdated(this.electricityCostRate, this.naturalGasCostRate);
+    }
+  },
+  notifyTargets: function (payload) {
+    if (window.TargetsModule && typeof window.TargetsModule.onSharedDataUpdated === 'function') {
+      window.TargetsModule.onSharedDataUpdated(payload);
     }
   }
 };
@@ -660,7 +681,6 @@ const state = {
   selectedScenarios: [],     // Array of active scenario names
   baselineScenario: null,    // Baseline scenario name for variance calculations
   proposedScenario: null,
-  scenarioSelectionMode: 'pair',
   selectedFolderName: '',    // Current project folder name
   buildingAreaType: 'conditioned',
   buildingArea: 0,
@@ -739,26 +759,15 @@ const elements = {
 
   unmappedWarning: document.getElementById('unmapped-warning'),
   scenarioAreas: document.getElementById('scenario-areas'),
-  electricityCostRate: document.getElementById('electricity-cost-rate'),
-  naturalGasCostRate: document.getElementById('natural-gas-cost-rate'),
   categoryMappingContainer: document.getElementById('category-mapping-container'),
   mappingStatusHint: document.getElementById('mapping-status-hint'),
 
   scenariosContainer: document.getElementById('scenarios-container'),
-  pairScenarioControls: document.getElementById('pair-scenario-controls'),
-  baselineCaseSelect: document.getElementById('baseline-case-select'),
-  proposedCaseSelect: document.getElementById('proposed-case-select'),
-  compareMultipleBtn: document.getElementById('compare-multiple-btn'),
   multiScenarioControls: document.getElementById('multi-scenario-controls'),
   multiBaselineSelect: document.getElementById('multi-baseline-select'),
   multiCaseDetails: document.getElementById('multi-case-details'),
   multiCaseSummary: document.getElementById('multi-case-summary'),
   multiCaseOptions: document.getElementById('multi-case-options'),
-  pairScenarioBtn: document.getElementById('pair-scenario-btn'),
-  pairSavingsDetails: document.getElementById('pair-savings-details'),
-  pairSavingsSummary: document.getElementById('pair-savings-summary'),
-  pairSavingsBody: document.getElementById('pair-savings-body'),
-  pairSavingsTable: document.getElementById('pair-savings-table'),
 
   dashboardArea: document.getElementById('dashboard-area'),
 
@@ -772,16 +781,6 @@ const elements = {
   // Chart Category Filter Controls
   categoryFilterOptions: document.getElementById('category-filter-options'),
   categoryFilterSummary: document.getElementById('category-filter-summary'),
-
-  // Metric elements (guarded for backward compatibility)
-  metricTotalEnergy: document.getElementById('metric-total-energy'),
-  metricTotalSubtitle: document.getElementById('metric-total-subtitle'),
-  metricElecVal: document.getElementById('metric-elec-val'),
-  metricElecPercent: document.getElementById('metric-elec-percent'),
-  metricGasVal: document.getElementById('metric-gas-val'),
-  metricGasPercent: document.getElementById('metric-gas-percent'),
-  metricPeakCategory: document.getElementById('metric-peak-category'),
-  metricPeakVal: document.getElementById('metric-peak-val'),
 
   chartMainTitle: document.getElementById('chart-main-title'),
   chartUnitBadge: document.getElementById('chart-unit-badge'),
@@ -1499,6 +1498,19 @@ function recomputeAllScenarioCategories() {
   });
 
   updateDashboard();
+  notifyTargetsTab();
+}
+
+function notifyTargetsTab() {
+  if (window.CBECC_SHARED && typeof window.CBECC_SHARED.notifyTargets === 'function') {
+    window.CBECC_SHARED.notifyTargets({
+      scenarios: state.scenarios || [],
+      buildingArea: state.buildingArea || 0,
+      loadedCsv: state.loadedCsv,
+      loadedFolder: state.loadedFolder,
+      selectedFolderName: state.selectedFolderName || ''
+    });
+  }
 }
 
 function renderCategoryMappingUI() {
@@ -2233,6 +2245,7 @@ function clearCsvSelection() {
   }
 
   updateExportSectionsVisibility();
+  notifyTargetsTab();
   showToast('CSV Cleared', 'Removed loaded Results CSV', 'ℹ️');
 }
 
@@ -2531,6 +2544,7 @@ function clearFolderSelection() {
   }
 
   updateExportSectionsVisibility();
+  notifyTargetsTab();
   showToast('Folder Cleared', 'Removed loaded model run folder', 'ℹ️');
 }
 
@@ -2645,6 +2659,15 @@ async function downloadAppendedCsv() {
 
   if (scenariosToAppend.length === 0) {
     showToast('No Scenarios', 'No matching scenarios to append.', '⚠️');
+    return;
+  }
+
+  const targetFilename = state.loadedCsv.name || 'Results.csv';
+  const scenarioListText = scenariosToAppend.map(sc => sc.scenarioName).join(', ');
+  const confirmed = window.confirm(
+    `Append ${scenariosToAppend.length} scenario(s) to "${targetFilename}"?\n\nScenarios: ${scenarioListText}\n\nThis will overwrite/save the updated CSV log.`
+  );
+  if (!confirmed) {
     return;
   }
 
@@ -2926,6 +2949,7 @@ function renderScenarioAreas() {
       state[property] = parseNumber(event.target.value);
       state.scenarios.forEach(sc => { sc[property] = state[property]; });
       updateDashboard();
+      notifyTargetsTab();
     });
     input.addEventListener('blur', event => {
       const value = parseNumber(event.target.value);
@@ -3023,7 +3047,6 @@ function loadParsedScenarios(scenarios) {
 
   state.baselineScenario = firstBaseline ? firstBaseline.scenarioName : null;
   state.proposedScenario = firstProposed ? firstProposed.scenarioName : null;
-  state.scenarioSelectionMode = 'pair';
   state.selectedScenarios = [...new Set([state.baselineScenario, state.proposedScenario].filter(Boolean))];
 
   updateCsvFilenamePreview();
@@ -3036,6 +3059,7 @@ function loadParsedScenarios(scenarios) {
   elements.dashboardArea.classList.remove('hidden');
 
   updateDashboard();
+  notifyTargetsTab();
 }
 
 // =============================================================================
@@ -3043,20 +3067,27 @@ function loadParsedScenarios(scenarios) {
 // =============================================================================
 
 function renderScenarioSelection() {
-  const populateSelect = (select, selectedName) => {
-    select.replaceChildren(...state.scenarios.map(sc => {
+  const populateSelect = (select, selectedName, includeNone = false) => {
+    const options = [];
+    if (includeNone) {
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = 'None';
+      noneOpt.selected = !selectedName;
+      options.push(noneOpt);
+    }
+    state.scenarios.forEach(sc => {
       const option = document.createElement('option');
       option.value = sc.scenarioName;
       option.textContent = sc.scenarioName;
       option.selected = sc.scenarioName === selectedName;
-      return option;
-    }));
+      options.push(option);
+    });
+    select.replaceChildren(...options);
     select.value = selectedName || '';
   };
 
-  populateSelect(elements.baselineCaseSelect, state.baselineScenario);
-  populateSelect(elements.proposedCaseSelect, state.proposedScenario);
-  populateSelect(elements.multiBaselineSelect, state.baselineScenario);
+  populateSelect(elements.multiBaselineSelect, state.baselineScenario, true);
 
   elements.multiCaseOptions.replaceChildren(...state.scenarios.map(sc => {
     const label = document.createElement('label');
@@ -3076,8 +3107,8 @@ function renderScenarioSelection() {
         }
         state.selectedScenarios = state.selectedScenarios.filter(name => name !== sc.scenarioName);
         if (state.baselineScenario === sc.scenarioName) {
-          state.baselineScenario = state.selectedScenarios[0];
-          elements.multiBaselineSelect.value = state.baselineScenario;
+          state.baselineScenario = '';
+          elements.multiBaselineSelect.value = '';
         }
       }
       renderScenarioSelection();
@@ -3093,26 +3124,6 @@ function renderScenarioSelection() {
   elements.multiCaseSummary.textContent = selectedNames.length
     ? selectedNames.join(', ')
     : 'Select cases';
-
-  const isPairMode = state.scenarioSelectionMode === 'pair';
-  elements.pairScenarioControls.classList.toggle('hidden', !isPairMode);
-  elements.multiScenarioControls.classList.toggle('hidden', isPairMode);
-  elements.pairSavingsDetails.classList.toggle('hidden', !isPairMode);
-}
-
-function setPairSelection() {
-  state.selectedScenarios = [...new Set([state.baselineScenario, state.proposedScenario].filter(Boolean))];
-  renderScenarioSelection();
-  updateDashboard();
-}
-
-function setScenarioSelectionMode(mode) {
-  state.scenarioSelectionMode = mode;
-  if (mode === 'multi' && !state.selectedScenarios.length && state.baselineScenario) {
-    state.selectedScenarios = [state.baselineScenario];
-  }
-  renderScenarioSelection();
-  updateDashboard();
 }
 
 // =============================================================================
@@ -3160,162 +3171,16 @@ function getScenarioCostSummary(scenario) {
   };
 }
 
-function updatePairSavingsOverview() {
-  const baseline = state.scenarios.find(scenario =>
-    scenario.scenarioName === state.baselineScenario
-  );
-  const proposed = state.scenarios.find(scenario =>
-    scenario.scenarioName === state.proposedScenario
-  );
-  if (!baseline || !proposed) {
-    elements.pairSavingsSummary.textContent = 'Energy reduction — · Cost reduction —';
-    elements.pairSavingsBody.replaceChildren();
-    return;
-  }
-
-  const base = getScenarioCostSummary(baseline);
-  const next = getScenarioCostSummary(proposed);
-  const totalEnergyReduction = getPercentReduction(base.totalKbtu, next.totalKbtu);
-  const totalCostReduction = getPercentReduction(base.totalCost, next.totalCost);
-  elements.pairSavingsSummary.textContent =
-    `Energy reduction ${formatPercentReduction(totalEnergyReduction)} · Cost reduction ${formatPercentReduction(totalCostReduction)}`;
-
-  const hasGas = base.naturalGasTherms > 0 || next.naturalGasTherms > 0;
-  const area = state.buildingArea;
-  const rows = [
-    { label: 'Electricity (kWh)', base: base.electricityKwh, proposed: next.electricityKwh, decimals: 0 },
-    ...(hasGas ? [{
-      label: 'Natural Gas (therms)',
-      base: base.naturalGasTherms,
-      proposed: next.naturalGasTherms,
-      decimals: 0
-    }] : []),
-    { label: 'Total Energy (MBtu)', base: base.totalKbtu / 1000, proposed: next.totalKbtu / 1000, decimals: 0 },
-    { label: 'EUI (kBtu/ft²)', base: area > 0 ? base.totalKbtu / area : null, proposed: area > 0 ? next.totalKbtu / area : null, decimals: 1 },
-    { label: 'Electricity Cost ($/yr)', base: base.electricityCost, proposed: next.electricityCost, decimals: 0, currency: true },
-    ...(hasGas ? [{
-      label: 'Natural Gas Cost ($/yr)',
-      base: base.naturalGasCost,
-      proposed: next.naturalGasCost,
-      decimals: 0,
-      currency: true
-    }] : []),
-    { label: 'Total Energy Cost ($/yr)', base: base.totalCost, proposed: next.totalCost, decimals: 0, currency: true, total: true },
-    { label: 'Cost EUI ($/yr-ft²)', base: area > 0 ? base.totalCost / area : null, proposed: area > 0 ? next.totalCost / area : null, decimals: 2, currency: true, total: true }
-  ];
-
-  elements.pairSavingsBody.replaceChildren(...rows.map(row => {
-    const tableRow = document.createElement('tr');
-    if (row.total) tableRow.classList.add('savings-total-row');
-    if (row.label === 'Cost EUI ($/yr-ft²)') tableRow.classList.add('savings-overall-row');
-    const savings = row.base === null || row.proposed === null ? null : row.base - row.proposed;
-    const reduction = row.base === null || row.proposed === null
-      ? null
-      : getPercentReduction(row.base, row.proposed);
-    const values = [
-      row.label,
-      row.base === null ? '—' : formatSavingsAmount(row.base, row.decimals, row.currency),
-      row.proposed === null ? '—' : formatSavingsAmount(row.proposed, row.decimals, row.currency),
-      savings === null ? '—' : formatSavingsAmount(savings, row.decimals, row.currency),
-      formatPercentReduction(reduction)
-    ];
-    tableRow.replaceChildren(...values.map((value, index) => {
-      const cell = document.createElement(index === 0 ? 'th' : 'td');
-      cell.textContent = value;
-      return cell;
-    }));
-    return tableRow;
-  }));
-}
-
 function updateDashboard() {
   const activeScenariosList = getCurrentResultScenarios();
-  updatePairSavingsOverview();
   renderComparableProjectTable();
 
   if (activeScenariosList.length === 0) return;
 
-  updateMetrics(activeScenariosList);
-  updateChart(activeScenariosList);
-  updateTable(activeScenariosList);
-}
-
-function updateMetrics(scenarios) {
   const displayUnit = getDisplayUnitLabel();
   document.querySelectorAll('.unit-label').forEach(el => el.textContent = displayUnit);
-
-  if (!elements.metricTotalEnergy) return;
-
-  let totalElecKwh = 0;
-  let totalGasTherm = 0;
-  let totalKbtu = 0;
-  const categoryTotals = {};
-
-  scenarios.forEach(sc => {
-    totalElecKwh += sc.summary.totalElectricity_kWh;
-    totalGasTherm += sc.summary.totalNaturalGas_therm;
-    totalKbtu += sc.summary.grandTotal_kBtu;
-
-    FIXED_CATEGORIES.forEach(fc => {
-      const r = sc.categoryMap ? sc.categoryMap[fc.raw] : null;
-      if (r && !r.isTotal) {
-        categoryTotals[fc.raw] = (categoryTotals[fc.raw] || 0) + getScenarioCategoryEnergyValue(sc, r);
-      }
-    });
-  });
-
-  const count = scenarios.length;
-  const avgKbtu = totalKbtu / count;
-  const avgElecKwh = totalElecKwh / count;
-  const avgGasTherm = totalGasTherm / count;
-
-  const totalElecKbtu = avgElecKwh * CONVERSIONS.KWH_TO_KBTU;
-  const totalGasKbtu = avgGasTherm * CONVERSIONS.THERM_TO_KBTU;
-
-  let displayTotal = avgKbtu;
-  let displayElec = avgElecKwh;
-  let displayGas = avgGasTherm;
-
-  if (state.energyUnit === 'eui' || state.energyUnit === 'eui-elec' || state.energyUnit === 'eui-gas') {
-    displayTotal = scenarios.reduce((sum, sc) => sum + getScenarioEnergyValue(sc), 0) / count;
-    displayElec = displayTotal;
-    displayGas = displayTotal;
-  } else if (state.energyUnit === 'kWh') {
-    displayTotal = avgElecKwh;
-    displayElec = avgElecKwh;
-    displayGas = avgGasTherm;
-  } else if (state.energyUnit === 'therm') {
-    displayTotal = avgGasTherm;
-    displayElec = avgElecKwh * CONVERSIONS.KWH_TO_THERM;
-    displayGas = avgGasTherm;
-  } else {
-    displayElec = totalElecKbtu;
-    displayGas = totalGasKbtu;
-  }
-
-  elements.metricTotalEnergy.textContent = `${formatNum(displayTotal, 0)} ${displayUnit}`;
-  if (elements.metricTotalSubtitle) {
-    elements.metricTotalSubtitle.textContent = count > 1 ? `Average across ${count} selected scenarios` : `${scenarios[0].scenarioName} total energy`;
-  }
-
-  const elecPct = avgKbtu > 0 ? (totalElecKbtu / avgKbtu) * 100 : 0;
-  const gasPct = avgKbtu > 0 ? (totalGasKbtu / avgKbtu) * 100 : 0;
-
-  if (elements.metricElecVal) elements.metricElecVal.textContent = `${formatNum(displayElec, 0)} ${displayUnit}`;
-  if (elements.metricElecPercent) elements.metricElecPercent.textContent = `${formatNum(elecPct, 1)}% of total energy`;
-  if (elements.metricGasVal) elements.metricGasVal.textContent = `${formatNum(displayGas, 0)} ${displayUnit}`;
-  if (elements.metricGasPercent) elements.metricGasPercent.textContent = `${formatNum(gasPct, 1)}% of total energy`;
-
-  let topCat = '-';
-  let topVal = 0;
-  Object.entries(categoryTotals).forEach(([cat, val]) => {
-    if (val > topVal) { topVal = val; topCat = cat; }
-  });
-
-  const peakDisplayVal = topVal / count;
-  const fc = FIXED_CATEGORIES.find(c => c.raw === topCat);
-  if (elements.metricPeakCategory) elements.metricPeakCategory.textContent = fc ? fc.label : topCat;
-  if (elements.metricPeakVal) elements.metricPeakVal.textContent = `${formatNum(peakDisplayVal, 0)} ${displayUnit} avg`;
+  updateChart(activeScenariosList);
+  updateTable(activeScenariosList);
 }
 
 // =============================================================================
@@ -3516,9 +3381,10 @@ function getActiveTableCategories(scenarios) {
 
 function updateTable(scenarios) {
   elements.tableTitle.textContent = 'Result Table';
-  const baseline = scenarios.find(scenario =>
-    scenario.scenarioName === state.baselineScenario
-  ) || scenarios[0];
+  const baseline = state.baselineScenario
+    ? scenarios.find(scenario => scenario.scenarioName === state.baselineScenario) || null
+    : null;
+  const hasBaseline = Boolean(baseline);
   const hasGas = scenarios.some(scenario =>
     (scenario.summary && scenario.summary.totalNaturalGas_therm > 0) ||
     Object.values(scenario.categoryMap || {}).some(category => category.gasTherm > 0)
@@ -3548,18 +3414,21 @@ function updateTable(scenarios) {
   headerRows[0].appendChild(categoryHeader);
 
   scenarios.forEach((scenario, index) => {
-    const isBaseline = scenario.scenarioName === baseline.scenarioName;
-    const title = isBaseline
-      ? `Baseline - ${scenario.scenarioName}`
-      : scenarios.length === 2
-        ? `Proposed - ${scenario.scenarioName}`
-        : scenario.scenarioName;
+    const isBaseline = hasBaseline && scenario.scenarioName === baseline.scenarioName;
+    const showDelta = hasBaseline && !isBaseline;
+    const title = !hasBaseline
+      ? scenario.scenarioName
+      : isBaseline
+        ? `Baseline - ${scenario.scenarioName}`
+        : scenarios.length === 2
+          ? `Proposed - ${scenario.scenarioName}`
+          : scenario.scenarioName;
     const header = makeCell(
       'th',
       title,
       'scenario-group-header'
     );
-    header.colSpan = measures.length + (isBaseline ? 0 : 1);
+    header.colSpan = measures.length + (showDelta ? 1 : 0);
     header.style.backgroundColor = `${getScenarioColor(scenario.scenarioName, index)}22`;
     header.style.borderBottom = `3px solid ${getScenarioColor(scenario.scenarioName, index)}`;
     headerRows[0].appendChild(header);
@@ -3568,8 +3437,8 @@ function updateTable(scenarios) {
       headerRows[1].appendChild(makeCell('th', measure.label, `num-col sub-col result-sub-col ${measure.className}`));
       headerRows[2].appendChild(makeCell('th', measure.unit, `num-col result-unit-col ${measure.className}`));
     });
-    if (!isBaseline) {
-      headerRows[1].appendChild(makeCell('th', 'Reduction', 'num-col sub-col result-sub-col result-savings-col'));
+    if (showDelta) {
+      headerRows[1].appendChild(makeCell('th', 'Δ vs. Baseline', 'num-col sub-col result-sub-col result-savings-col'));
       headerRows[2].appendChild(makeCell('th', '%', 'num-col result-unit-col result-savings-col'));
     }
   });
@@ -3595,7 +3464,7 @@ function updateTable(scenarios) {
       makeCell('td', formatSavingsAmount(values.totalKbtu / 1000, 0), 'num-col result-total-col'),
       makeCell('td', area > 0 ? formatSavingsAmount(values.totalKbtu / area, 1) : '—', 'num-col result-eui-col')
     ];
-    if (!isBaseline) {
+    if (hasBaseline && !isBaseline) {
       cells.push(makeCell(
         'td',
         formatPercentReduction(getPercentReduction(baselineValues.totalKbtu, values.totalKbtu)),
@@ -3605,21 +3474,20 @@ function updateTable(scenarios) {
     return cells;
   };
 
-  const baselineRowValues = new Map(categories.map(category => [
-    category.raw,
-    getCategoryValues(baseline, category)
-  ]));
+  const baselineRowValues = hasBaseline
+    ? new Map(categories.map(category => [category.raw, getCategoryValues(baseline, category)]))
+    : null;
   const bodyRows = categories.map(category => {
     const row = document.createElement('tr');
     row.appendChild(makeCell('td', category.label, 'cat-col'));
     scenarios.forEach(scenario => {
       const values = getCategoryValues(scenario, category);
-      const baselineValues = baselineRowValues.get(category.raw);
+      const baselineValues = baselineRowValues ? baselineRowValues.get(category.raw) : null;
       row.append(...makeResultCells(
         scenario,
         values,
         baselineValues,
-        scenario.scenarioName === baseline.scenarioName
+        hasBaseline && scenario.scenarioName === baseline.scenarioName
       ));
     });
     return row;
@@ -3629,7 +3497,7 @@ function updateTable(scenarios) {
   const footer = document.createElement('tr');
   footer.className = 'result-total-row';
   footer.appendChild(makeCell('td', 'Total', 'cat-col'));
-  const baselineSummary = getScenarioCostSummary(baseline);
+  const baselineSummary = hasBaseline ? getScenarioCostSummary(baseline) : null;
   scenarios.forEach(scenario => {
     const summary = getScenarioCostSummary(scenario);
     const values = {
@@ -3641,7 +3509,7 @@ function updateTable(scenarios) {
       scenario,
       values,
       baselineSummary,
-      scenario.scenarioName === baseline.scenarioName
+      hasBaseline && scenario.scenarioName === baseline.scenarioName
     ));
   });
   elements.tableFoot.replaceChildren(footer);
@@ -3710,13 +3578,6 @@ function exportExcelWorkbook() {
     ...Array.from({ length: Math.max(0, resultColumnCount - 1) }, () => ({ wch: 14 }))
   ];
   XLSX.utils.book_append_sheet(wb, resultSheet, 'Result Table');
-  if (state.scenarioSelectionMode === 'pair' && elements.pairSavingsTable) {
-    XLSX.utils.book_append_sheet(
-      wb,
-      XLSX.utils.table_to_sheet(elements.pairSavingsTable),
-      'Energy and Cost Savings'
-    );
-  }
 
   const summaryData = [
     ['Scenario', 'Role', 'Electricity [kWh]', 'Natural Gas [therms]', 'Total Energy [MBtu]', 'EUI [kBtu/ft²]', 'Electricity Cost [$ / yr]', 'Natural Gas Cost [$ / yr]', 'Total Cost [$ / yr]']
@@ -3725,11 +3586,7 @@ function exportExcelWorkbook() {
     const summary = getScenarioCostSummary(sc);
     summaryData.push([
       sc.scenarioName,
-      sc.scenarioName === state.baselineScenario
-        ? 'Baseline'
-        : state.scenarioSelectionMode === 'pair'
-          ? 'Proposed'
-          : '',
+      sc.scenarioName === state.baselineScenario ? 'Baseline' : '',
       summary.electricityKwh,
       summary.naturalGasTherms,
       summary.totalKbtu / 1000,
@@ -4134,51 +3991,20 @@ function setupEventListeners() {
     elements.chartTypeSelect.addEventListener('change', e => { state.chartType = e.target.value; updateDashboard(); });
   }
 
-  // Scenario selection
-  elements.baselineCaseSelect.addEventListener('change', () => {
-    state.baselineScenario = elements.baselineCaseSelect.value;
-    if (state.baselineScenario === state.proposedScenario && state.scenarios.length > 1) {
-      state.proposedScenario = state.scenarios.find(sc => sc.scenarioName !== state.baselineScenario).scenarioName;
-    }
-    setPairSelection();
-  });
-  elements.proposedCaseSelect.addEventListener('change', () => {
-    state.proposedScenario = elements.proposedCaseSelect.value;
-    if (state.proposedScenario === state.baselineScenario && state.scenarios.length > 1) {
-      state.baselineScenario = state.scenarios.find(sc => sc.scenarioName !== state.proposedScenario).scenarioName;
-    }
-    setPairSelection();
-  });
+  // Scenario selection (Compare multiple mode)
   elements.multiBaselineSelect.addEventListener('change', () => {
     state.baselineScenario = elements.multiBaselineSelect.value;
-    if (!state.selectedScenarios.includes(state.baselineScenario)) {
+    if (state.baselineScenario && !state.selectedScenarios.includes(state.baselineScenario)) {
       state.selectedScenarios.push(state.baselineScenario);
     }
     renderScenarioSelection();
     updateDashboard();
   });
-  elements.compareMultipleBtn.addEventListener('click', () => setScenarioSelectionMode('multi'));
-  elements.pairScenarioBtn.addEventListener('click', () => setScenarioSelectionMode('pair'));
 
   // Options
   if (elements.hideZeroesToggle) {
     elements.hideZeroesToggle.addEventListener('change', e => { state.hideZeroes = e.target.checked; updateDashboard(); });
   }
-  [
-    { input: elements.electricityCostRate, key: 'electricityCostRate' },
-    { input: elements.naturalGasCostRate, key: 'naturalGasCostRate' }
-  ].forEach(({ input, key }) => {
-    input.addEventListener('change', () => {
-      const rate = Number(input.value);
-      if (!input.value.trim() || !Number.isFinite(rate) || rate < 0) {
-        showToast('Invalid Utility Cost', 'Enter a zero or positive utility cost.', '⚠️');
-        input.value = state[key].toString();
-        return;
-      }
-      state[key] = rate;
-      updateDashboard();
-    });
-  });
 
   // Export Buttons
   if (elements.copyExcelBtn) {
@@ -4204,6 +4030,7 @@ function setupEventListeners() {
 function setupTopLevelNavigation() {
   const navTabs = document.querySelectorAll('.nav-tab-btn');
   const complianceView = document.getElementById('compliance-view');
+  const targetsView = document.getElementById('targets-view');
   const qcView = document.getElementById('qc-view');
   const reportsView = document.getElementById('reports-view');
 
@@ -4214,10 +4041,18 @@ function setupTopLevelNavigation() {
       tab.classList.add('active');
 
       if (complianceView) complianceView.classList.add('hidden');
+      if (targetsView) targetsView.classList.add('hidden');
       if (qcView) qcView.classList.add('hidden');
       if (reportsView) reportsView.classList.add('hidden');
 
-      if (targetView === 'qc-view') {
+      if (targetView === 'targets-view') {
+        if (targetsView) {
+          targetsView.classList.remove('hidden');
+          if (window.TargetsModule && typeof window.TargetsModule.render === 'function') {
+            window.TargetsModule.render();
+          }
+        }
+      } else if (targetView === 'qc-view') {
         if (qcView) {
           qcView.classList.remove('hidden');
           if (window.QCModule && typeof window.QCModule.render === 'function') {
@@ -4242,7 +4077,26 @@ function setupTopLevelNavigation() {
 // Initialization
 // =============================================================================
 document.addEventListener('DOMContentLoaded', async () => {
+  window.CBECC_SHARED.appActions = {
+    handleCsvFile: handleCsvFile,
+    loadSampleCsv: loadSampleCsv,
+    clearCsvSelection: clearCsvSelection,
+    handleFolderFiles: handleFileList,
+    loadExampleData: loadExampleDataInBrowser,
+    clearFolderSelection: clearFolderSelection,
+    collectDroppedFiles: collectDroppedFiles,
+    getState: () => ({
+      scenarios: state.scenarios,
+      buildingArea: state.buildingArea,
+      loadedCsv: state.loadedCsv,
+      loadedFolder: state.loadedFolder,
+      selectedFolderName: state.selectedFolderName
+    })
+  };
   setupEventListeners();
+  if (window.TargetsModule && typeof window.TargetsModule.init === 'function') {
+    window.TargetsModule.init();
+  }
   if (window.QCModule && typeof window.QCModule.init === 'function') {
     window.QCModule.init();
   }

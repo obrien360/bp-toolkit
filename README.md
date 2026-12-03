@@ -42,6 +42,10 @@ A collection of internal engineering, sustainability, and computational geometry
 - **Comparable Project EUI**: Filters historical simulation runs by project and system type, displays current-project characteristics from the CBECC Model Workbook, and overlays matching end-use EUI in the results chart. The historical comparison workbook is local-only and ignored by Git.
 - Exports formatted reports matching the LEED standard template (CSV and multi-tab Excel).
 - Interactive Chart.js visual summary.
+- **Energy Targets Workspace**:
+  - Evaluates compliance against **2021 WSEC C407**, **2021 SEC C407**, **2024 WSEC C407**, **LEED v4.1** (ASHRAE 90.1-2019 PRM / ACP 111 for both Energy Cost and GHG Emissions), and **LEED v4.0**.
+  - Supports mixed-use area-weighted Building Performance Factors (BPF), enclosed parking garage area allocation, DHW electric resistance-to-HPWH adjustment, Solar PV sizing/override, and unregulated load savings toggle.
+  - Visualizes Performance vs. Target, End-Use Intensity Comparison, and Path to Target (Waterfall) with offline-bundled Chart.js.
 - **Model QC Workspace**:
   - **Unmet Hours Verification**: Extracts occupied heating/cooling unmet hours from *Time Setpoint Not Met*, displays high-level Facility totals, flags zones $> 150$ hrs, with interactive filtering and sorting.
   - **Workbook Discrepancy Checks**: Compares modeled energy and water metrics against the CBECC Model Workbook (`QC` sheet), flagging discrepancies exceeding $\pm 1\%$ (or $\pm 2\%$ for General Water Systems).
@@ -84,6 +88,8 @@ To test Tool 1:
 cd CBECC_PostSim_Tool
 python -m unittest test_app.py -v
 python -m unittest test_qc_engine.py -v
+python -m unittest test_reports_engine.py -v
+node test_targets.js
 ```
 
 To test Tool 2:
