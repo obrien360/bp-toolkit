@@ -485,9 +485,12 @@ async function parsePdfInBrowser(filename, arrayBuffer) {
     : polygonObjects;
   const matches = orderedObjects.map(obj => obj.body);
   const annotationsByRef = new Map(pageAnnotations.map(a => [String(a.id || '').replace(/R$/, ''), a]));
-  const annotationOCGRefs = [];
+  const annotationOCGRefs = orderedObjects.map(({ body }) =>
+    body.match(/\/OC\s+(\d+)\s+\d+\s+R/)?.[1] || null
+  );
   const ocgNames = new Map();
   for (const reference of annotationOCGRefs) {
+    if (!reference) continue;
     if (ocgNames.has(reference)) continue;
     const group = optionalContentConfig.getGroup(`${reference}R`);
     if (group?.name) ocgNames.set(reference, group.name);
@@ -574,8 +577,7 @@ async function parsePdfInBrowser(filename, arrayBuffer) {
     const annotation = annotationsByRef.get(orderedObjects[idx].ref);
     // Use any named OCG before the title, which may be an author name.
     const tMatch = body.match(/\/T\s*\((.*?)\)/);
-    const bodyOCGRef = body.match(/\/OC\s+(\d+)\s+\d+\s+R/)?.[1];
-    const ocgRef = bodyOCGRef || (orderedOCGRefsMatch ? annotationOCGRefs[idx] : null);
+    const ocgRef = annotationOCGRefs[idx];
     const ocName = ocgRef ? ocgNames.get(ocgRef) : '';
     const title = annotation.titleObj?.str?.trim() || (tMatch ? tMatch[1].trim() : '');
     const levelName = ocName && ocName.trim() ? ocName.trim() : isLevelName(title) ? title : 'Level 1';
