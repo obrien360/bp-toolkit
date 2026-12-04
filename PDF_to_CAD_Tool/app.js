@@ -462,16 +462,30 @@ async function parsePdfInBrowser(filename, arrayBuffer) {
   }
 
   // 2. Extract Polygon Annotations
-  const annotRegex = /<<[^\r\n]*?\/Type\s*\/Annot.*?\/Subtype\s*\/Polygon.*?>>/gs;
-  const matches = text.match(annotRegex) || [];
-  if (matches.length !== pageAnnotations.length) {
-    throw new Error(`PDF polygon parsing mismatch: found ${matches.length} annotations in the PDF data, but ${pageAnnotations.length} on the first page.`);
+  // Scan complete indirect PDF objects. A Polygon annotation can contain
+  // nested dictionaries (e.g. /DepthUnit [<<...>>]); matching up to the
+  // first ">>" truncates the annotation before /Vertices.
+  const polygonObjects = [];
+  const polygonObjectRegex = /\b(\d+)\s+\d+\s+obj\b([\s\S]*?)\bendobj\b/g;
+  for (const match of text.matchAll(polygonObjectRegex)) {
+    const body = match[2];
+    if (/\/Type\s*\/Annot\b/.test(body) && /\/Subtype\s*\/Polygon\b/.test(body)) {
+      polygonObjects.push({ ref: match[1], body });
+    }
   }
-  const annotationOCGRefs = Array.from(
-    text.matchAll(/\/OC\s+(\d+)\s+\d+\s+R/g),
-    match => match[1]
-  );
-  const orderedOCGRefsMatch = annotationOCGRefs.length === matches.length;
+  if (polygonObjects.length !== pageAnnotations.length) {
+    throw new Error(`PDF polygon parsing mismatch: found ${polygonObjects.length} polygon objects, but ${pageAnnotations.length} on the first page.`);
+  }
+  // PDF object order is NOT the same as page annotation order. Join using
+  // PDF.js annotation IDs (normally "123R"), never the array index.
+  const objectsByRef = new Map(polygonObjects.map(obj => [obj.ref, obj]));
+  const matchedById = pageAnnotations.every(a => objectsByRef.has(String(a.id || '').replace(/R$/, '')));
+  const orderedObjects = matchedById
+    ? pageAnnotations.map(a => objectsByRef.get(String(a.id).replace(/R$/, '')))
+    : polygonObjects;
+  const matches = orderedObjects.map(obj => obj.body);
+  const annotationsByRef = new Map(pageAnnotations.map(a => [String(a.id || '').replace(/R$/, ''), a]));
+  const annotationOCGRefs = [];
   const ocgNames = new Map();
   for (const reference of annotationOCGRefs) {
     if (ocgNames.has(reference)) continue;
@@ -557,7 +571,7 @@ async function parsePdfInBrowser(filename, arrayBuffer) {
   const isLevelName = (name) => /\b(level|floor|basement|roof|ground|podium|penthouse)\b/i.test(name || '');
 
   matches.forEach((body, idx) => {
-    const annotation = pageAnnotations[idx];
+    const annotation = annotationsByRef.get(orderedObjects[idx].ref);
     // Use any named OCG before the title, which may be an author name.
     const tMatch = body.match(/\/T\s*\((.*?)\)/);
     const bodyOCGRef = body.match(/\/OC\s+(\d+)\s+\d+\s+R/)?.[1];
