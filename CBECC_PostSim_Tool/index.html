@@ -1,922 +1,785 @@
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>O'Brien360 | CBECC Post-Sim Tool</title>
-  <!-- Google Fonts: Raleway, Lato, Inter, JetBrains Mono (with Yu Gothic fallbacks) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lato:wght@300;400;700&family=Raleway:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <!-- Chart.js 4.4.1 (offline local bundle) -->
-  <script src="assets/chart.umd.min.js"></script>
-  <!-- SheetJS for Native Excel (.xlsx) Export (offline local bundle) -->
-  <script src="assets/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="index.css?v=2.7">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>O'Brien360 | CBECC Post-Sim Tool</title>
+<!-- Google Fonts: Raleway, Lato, Inter, JetBrains Mono (with Yu Gothic fallbacks) -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Lato:wght@300;400;700&amp;family=Raleway:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Chart.js 4.4.1 (offline local bundle) -->
+<script src="assets/chart.umd.min.js"></script>
+<!-- SheetJS for Native Excel (.xlsx) Export (offline local bundle) -->
+<script src="assets/xlsx.full.min.js"></script>
+<link href="index.css?v=2.7" rel="stylesheet"/>
 </head>
-
 <body class="light-theme">
-  <!-- Top O'Brien360 Multi-color Brand Accent Stripe -->
-  <div class="brand-stripe"></div>
-
-  <!-- Top Frozen Header Band with Branding, Tab Switcher, and Actions -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="header-brand">
-        <a href="../index.html" class="portal-back-link" title="Return to OB360 Tools portal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
+<!-- Top O'Brien360 Multi-color Brand Accent Stripe -->
+<div class="brand-stripe"></div>
+<!-- Top Frozen Header Band with Branding, Tab Switcher, and Actions -->
+<header class="app-header">
+<div class="header-inner">
+<div class="header-brand">
+<a class="portal-back-link" href="../index.html" title="Return to OB360 Tools portal">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="m15 18-6-6 6-6"></path>
+</svg>
           Portal
         </a>
-        <div class="logo-wrapper">
-          <img src="assets/ob360_logo_bar.png" alt="O'Brien360" class="brand-logo" />
-        </div>
-        <div class="brand-divider"></div>
-        <div class="title-meta">
-          <h1 class="header-title">CBECC Post-Sim Tool</h1>
-          <span class="header-tagline">Sustainability Expertise for the Built Environment</span>
-        </div>
-      </div>
-
-      <!-- Primary Top-Level Navigation Tabs -->
-      <nav class="main-nav-bar" id="main-nav-bar">
-        <button type="button" class="nav-tab-btn active" data-view="compliance-view" id="nav-btn-compliance">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
-          </svg>
-          <span>Simulation Results</span>
-        </button>
-        <button type="button" class="nav-tab-btn" data-view="targets-view" id="nav-btn-targets">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="6"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-          </svg>
-          <span>Energy Targets</span>
-        </button>
-        <button type="button" class="nav-tab-btn" data-view="qc-view" id="nav-btn-qc">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 11l3 3L22 4"></path>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-          <span>Model QC</span>
-        </button>
-        <button type="button" class="nav-tab-btn" data-view="reports-view" id="nav-btn-reports">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <line x1="10" y1="9" x2="8" y2="9"></line>
-          </svg>
-          <span>Reports</span>
-        </button>
-      </nav>
-
-      <div class="header-actions">
-        <button id="theme-toggle-btn" class="btn-icon" title="Toggle Light/Dark Theme">
-          <span id="theme-icon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="app-container">
-
-    <!-- View 1: Simulation Results Container -->
-    <div id="compliance-view" class="view-container active">
-      <!-- Ingestion Section: Select Model Run Folder & Files (1 Row, 4 Selections) -->
-      <section class="card source-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2>Select Model Run Folder &amp; Files</h2>
-          </div>
-          <div class="quick-tips">
-            <span>Target Scenarios: <strong>ab1, ab2, ab3, ab4, ap</strong></span>
-          </div>
-        </div>
-
-        <!-- Required inputs and optional EUI comparison files -->
-        <div class="source-selection-grid">
-          <div class="source-group source-group-required">
-            <div class="source-group-label">Required for Results <span>(select either or both)</span></div>
-            <div class="source-group-items source-group-items-required">
-              <!-- Selection 1: Results CSV -->
-              <div class="selection-slot" id="slot-csv">
-                <div class="slot-header">
-                  <h4>Results CSV</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="clear-csv-btn" title="Clear Results CSV">×</button>
-                </div>
-                <div class="compact-drop-zone" id="drop-zone-csv">
-                  <input type="file" id="browser-csv-input" accept=".csv" class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📊</div>
-                    <div class="compact-drop-label" id="csv-status-label">Drop CSV or choose</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="browse-csv-btn" class="btn btn-sm btn-primary">Browse CSV</button>
-                      <button type="button" id="load-sample-csv-btn" class="btn btn-sm btn-outline"
-                        title="Load sample example_project_folder - Results.csv">Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="and-or-connector" aria-label="and or">
-                <span class="and-or-pill">AND / OR</span>
-              </div>
-
-              <!-- Selection 2: Model Run Folder -->
-              <div class="selection-slot" id="slot-folder">
-                <div class="slot-header">
-                  <h4>Model Run Folder</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="clear-folder-btn" title="Clear Model Run Folder">×</button>
-                </div>
-                <div class="compact-drop-zone" id="drop-zone-folder">
-                  <input type="file" id="browser-folder-input" webkitdirectory directory multiple class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📁</div>
-                    <div class="compact-drop-label" id="folder-status-label">Drop model run folder</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="browse-folder-btn" class="btn btn-sm btn-primary">Browse Folder</button>
-                      <button type="button" id="load-sample-folder-btn" class="btn btn-sm btn-outline"
-                        title="Load sample example_project_folder">Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="source-group source-group-eui">
-            <div class="source-group-label">For EUI Comparison</div>
-            <div class="source-group-items source-group-items-eui">
-              <!-- Selection 3: CBECC Model Workbook -->
-              <div class="selection-slot" id="slot-cbecc-wb">
-                <div class="slot-header">
-                  <h4>CBECC Model Workbook</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="clear-wb-btn" title="Clear Workbook">×</button>
-                </div>
-                <div class="compact-drop-zone" id="drop-zone-wb">
-                  <input type="file" id="browser-wb-input" accept=".xlsm,.xlsx" class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📗</div>
-                    <div class="compact-drop-label" id="wb-status-label">CBECC Model Workbook (.xlsm)</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="browse-wb-btn" class="btn btn-sm btn-primary">Browse .xlsm</button>
-                      <button type="button" id="load-sample-wb-btn" class="btn btn-sm btn-outline"
-                        title="Load sample CBECC Model Workbook - example2.xlsm">Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Selection 4: EUI Comparison Workbook -->
-              <div class="selection-slot" id="slot-eui-comp">
-                <div class="slot-header">
-                  <h4>EUI Comparison Workbook</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="clear-eui-comp-btn" title="Clear EUI Comparison Workbook">×</button>
-                </div>
-                <div class="compact-drop-zone" id="drop-zone-eui-comp">
-                  <input type="file" id="browser-eui-comp-input" accept=".xlsx" class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📈</div>
-                    <div class="compact-drop-label" id="eui-comp-status-label">Select comparison workbook</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="browse-eui-comp-btn" class="btn btn-sm btn-primary">Browse .xlsx</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="unmapped-warning" class="unmapped-warning hidden" role="alert"></div>
-
-      </section>
-
-      <!-- Main Dashboard Area -->
-      <main id="dashboard-area" class="dashboard-area hidden">
-
-        <!-- Section 2: Building Area & Category Mapping -->
-        <section class="card scenario-areas-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>Building Area &amp; Category Mapping</h2>
-            </div>
-            <span class="table-subtitle">Set building area for EUI and customize how non-zero EAp2-4/5 categories map to plot end-uses</span>
-          </div>
-
-          <div class="section-2-grid results-section-2-grid">
-            <!-- Subcol A: Building Areas -->
-            <div class="section-2-col building-areas-subcol">
-              <div class="subcard-header">
-                <h4 class="subcard-title">Building Areas [ft²]</h4>
-                <span class="subcard-hint">Used for EUI (kBtu/ft²) calculations</span>
-              </div>
-              <div id="scenario-areas" class="scenario-areas"></div>
-            </div>
-
-            <!-- Subcol B: Category Mapping -->
-            <div class="section-2-col category-mapping-subcol">
-              <div class="subcard-header">
-                <div class="subcard-title-group">
-                  <h4 class="subcard-title">EAp2-4/5 End-Use Category Mapping</h4>
-                  <span id="mapping-status-hint" class="subcard-hint">Default mapping from fixed definitions. Locked categories (🔒) are set by loaded CSV.</span>
-                </div>
-              </div>
-              <div id="category-mapping-container" class="category-mapping-table-wrap">
-                <!-- Dynamically generated rows of non-zero categories -->
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Scenario Selection -->
-        <section id="scenarios-container" class="card scenarios-container hidden" aria-label="Scenario selection">
-          <div id="multi-scenario-controls" class="scenario-selection-row">
-            <strong class="scenario-selection-title">Scenarios</strong>
-            <label class="scenario-select-label" for="multi-baseline-select">Baseline
-              <select id="multi-baseline-select" class="select-dropdown scenario-select"></select>
-            </label>
-            <details id="multi-case-details" class="multi-case-details">
-              <summary id="multi-case-summary">Select cases</summary>
-              <div id="multi-case-options" class="multi-case-options"></div>
-            </details>
-          </div>
-        </section>
-
-        <section id="comparable-projects-section" class="card comparable-projects-section" aria-labelledby="comparable-projects-title">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h3 id="comparable-projects-title">Find Comparable Projects</h3>
-              <span class="table-subtitle">Filter historical projects to compare end-use EUI. Load the EUI Comparison Workbook above.</span>
-            </div>
-            <span id="comparable-project-count" class="badge badge-subtle">Workbook not loaded</span>
-          </div>
-          <div id="comparable-project-filters" class="comparable-project-filters"></div>
-          <p id="comparable-project-status" class="comparable-project-status" role="status">
+<div class="logo-wrapper">
+<img alt="O'Brien360" class="brand-logo" src="assets/ob360_logo_bar.png"/>
+</div>
+<div class="brand-divider"></div>
+<div class="title-meta">
+<h1 class="header-title">CBECC Post-Sim Tool</h1>
+<span class="header-tagline">Sustainability Expertise for the Built Environment</span>
+</div>
+</div>
+<!-- Primary Top-Level Navigation Tabs -->
+<nav class="main-nav-bar" id="main-nav-bar">
+<button class="nav-tab-btn active" data-view="compliance-view" id="nav-btn-compliance" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="16" x2="8" y1="13" y2="13"></line>
+<line x1="16" x2="8" y1="17" y2="17"></line>
+<polyline points="10 9 9 9 8 9"></polyline>
+</svg>
+<span>Simulation Results</span>
+</button>
+<button class="nav-tab-btn" data-view="targets-view" id="nav-btn-targets" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="12" r="10"></circle>
+<circle cx="12" cy="12" r="6"></circle>
+<circle cx="12" cy="12" r="2"></circle>
+</svg>
+<span>Energy Targets</span>
+</button>
+<button class="nav-tab-btn" data-view="qc-view" id="nav-btn-qc" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M9 11l3 3L22 4"></path>
+<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+</svg>
+<span>Model QC</span>
+</button>
+<button class="nav-tab-btn" data-view="reports-view" id="nav-btn-reports" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="16" x2="8" y1="13" y2="13"></line>
+<line x1="16" x2="8" y1="17" y2="17"></line>
+<line x1="10" x2="8" y1="9" y2="9"></line>
+</svg>
+<span>Reports</span>
+</button>
+</nav>
+<div class="header-actions">
+<button class="btn-icon" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+<span id="theme-icon">🌙</span>
+</button>
+</div>
+</div>
+</header>
+<div class="app-container">
+<!-- View 1: Simulation Results Container -->
+<div class="view-container active" id="compliance-view">
+<!-- Ingestion Section: Select Model Run Folder & Files (1 Row, 4 Selections) -->
+<section class="card source-card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Select Model Run Folder &amp; Files</h2>
+</div>
+<div class="quick-tips">
+<span>Target Scenarios: <strong>ab1, ab2, ab3, ab4, ap</strong></span>
+</div>
+</div>
+<!-- Required inputs and optional EUI comparison files -->
+<div class="source-selection-grid">
+<div class="source-group source-group-required">
+<div class="source-group-label">Required for Results <span>(select either or both)</span></div>
+<div class="source-group-items source-group-items-required">
+<!-- Selection 1: Results CSV -->
+<div class="selection-slot" id="slot-csv">
+<div class="slot-header">
+<h4>Results CSV</h4>
+<button class="slot-clear-btn hidden" id="clear-csv-btn" title="Clear Results CSV" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="drop-zone-csv">
+<input accept=".csv" class="hidden-file-input" id="browser-csv-input" type="file"/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📊</div>
+<div class="compact-drop-label" id="csv-status-label">Drop CSV or choose</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="browse-csv-btn" type="button">Browse CSV</button>
+<button class="btn btn-sm btn-outline" id="load-sample-csv-btn" title="Load sample example_project_folder - Results.csv" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+<div aria-label="and or" class="and-or-connector">
+<span class="and-or-pill">AND / OR</span>
+</div>
+<!-- Selection 2: Model Run Folder -->
+<div class="selection-slot" id="slot-folder">
+<div class="slot-header">
+<h4>Model Run Folder</h4>
+<button class="slot-clear-btn hidden" id="clear-folder-btn" title="Clear Model Run Folder" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="drop-zone-folder">
+<input class="hidden-file-input" directory="" id="browser-folder-input" multiple="" type="file" webkitdirectory=""/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📁</div>
+<div class="compact-drop-label" id="folder-status-label">Drop model run folder</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="browse-folder-btn" type="button">Browse Folder</button>
+<button class="btn btn-sm btn-outline" id="load-sample-folder-btn" title="Load sample example_project_folder" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="source-group source-group-eui">
+<div class="source-group-label">For EUI Comparison</div>
+<div class="source-group-items source-group-items-eui">
+<!-- Selection 3: CBECC Model Workbook -->
+<div class="selection-slot" id="slot-cbecc-wb">
+<div class="slot-header">
+<h4>CBECC Model Workbook</h4>
+<button class="slot-clear-btn hidden" id="clear-wb-btn" title="Clear Workbook" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="drop-zone-wb">
+<input accept=".xlsm,.xlsx" class="hidden-file-input" id="browser-wb-input" type="file"/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📗</div>
+<div class="compact-drop-label" id="wb-status-label">CBECC Model Workbook (.xlsm)</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="browse-wb-btn" type="button">Browse .xlsm</button>
+<button class="btn btn-sm btn-outline" id="load-sample-wb-btn" title="Load sample CBECC Model Workbook - example2.xlsm" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Selection 4: EUI Comparison Workbook -->
+<div class="selection-slot" id="slot-eui-comp">
+<div class="slot-header">
+<h4>EUI Comparison Workbook</h4>
+<button class="slot-clear-btn hidden" id="clear-eui-comp-btn" title="Clear EUI Comparison Workbook" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="drop-zone-eui-comp">
+<input accept=".xlsx" class="hidden-file-input" id="browser-eui-comp-input" type="file"/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📈</div>
+<div class="compact-drop-label" id="eui-comp-status-label">Select comparison workbook</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="browse-eui-comp-btn" type="button">Browse .xlsx</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="unmapped-warning hidden" id="unmapped-warning" role="alert"></div>
+</section>
+<!-- Main Dashboard Area -->
+<main class="dashboard-area hidden" id="dashboard-area">
+<!-- Section 2: Building Area & Category Mapping -->
+<section class="card scenario-areas-card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Building Area &amp; Category Mapping</h2>
+</div>
+<span class="table-subtitle">Set building area for EUI and customize how non-zero EAp2-4/5 categories map to plot end-uses</span>
+</div>
+<div class="section-2-grid results-section-2-grid">
+<!-- Subcol A: Building Areas -->
+<div class="section-2-col building-areas-subcol">
+<div class="subcard-header">
+<h4 class="subcard-title">Building Areas [ft²]</h4>
+<span class="subcard-hint">Used for EUI (kBtu/ft²) calculations</span>
+</div>
+<div class="scenario-areas" id="scenario-areas"></div>
+</div>
+<!-- Subcol B: Category Mapping -->
+<div class="section-2-col category-mapping-subcol">
+<div class="subcard-header">
+<div class="subcard-title-group">
+<h4 class="subcard-title">EAp2-4/5 End-Use Category Mapping</h4>
+<span class="subcard-hint" id="mapping-status-hint">Default mapping from fixed definitions. Locked categories (🔒) are set by loaded CSV.</span>
+</div>
+</div>
+<div class="category-mapping-table-wrap" id="category-mapping-container">
+<!-- Dynamically generated rows of non-zero categories -->
+</div>
+</div>
+</div>
+</section>
+<!-- Scenario Selection -->
+<section aria-label="Scenario selection" class="card scenarios-container hidden" id="scenarios-container">
+<div class="scenario-selection-row" id="multi-scenario-controls">
+<strong class="scenario-selection-title">Scenarios</strong>
+<label class="scenario-select-label" for="multi-baseline-select">Baseline
+              <select class="select-dropdown scenario-select" id="multi-baseline-select"></select>
+</label>
+<details class="multi-case-details" id="multi-case-details">
+<summary id="multi-case-summary">Select cases</summary>
+<div class="multi-case-options" id="multi-case-options"></div>
+</details>
+</div>
+</section>
+<section aria-labelledby="comparable-projects-title" class="card comparable-projects-section" id="comparable-projects-section">
+<div class="card-header">
+<div class="card-title-group">
+<h3 id="comparable-projects-title">Find Comparable Projects</h3>
+<span class="table-subtitle">Filter historical projects to compare end-use EUI. Load the EUI Comparison Workbook above.</span>
+</div>
+<span class="badge badge-subtle" id="comparable-project-count">Workbook not loaded</span>
+</div>
+<div class="comparable-project-filters" id="comparable-project-filters"></div>
+<p class="comparable-project-status" id="comparable-project-status" role="status">
             Load an EUI Comparison Workbook and select a Project Type to view comparable projects.
           </p>
-          <div id="comparable-project-table-wrap" class="comparable-project-table-wrap hidden">
-            <table id="comparable-project-table" class="comparable-project-table">
-              <thead id="comparable-project-table-head"></thead>
-              <tbody id="comparable-project-table-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Interactive Controls Toolbar -->
-        <section class="card controls-card">
-          <div class="controls-toolbar">
-
-            <!-- View Mode -->
-            <div class="control-group">
-              <label class="control-label" for="view-mode-select">View Mode</label>
-              <select id="view-mode-select" class="select-dropdown">
-                <option value="compare" selected>Clustered Column</option>
-                <option value="stacked">Stacked Column</option>
-              </select>
-            </div>
-
-            <!-- Energy Source -->
-            <div class="control-group">
-              <label class="control-label" for="energy-source-select">Energy Source</label>
-              <select id="energy-source-select" class="select-dropdown">
-                <option value="combined" selected>Combined</option>
-                <option value="electricity">Electricity</option>
-                <option value="natural-gas">Natural Gas</option>
-              </select>
-            </div>
-
-            <!-- Energy Unit -->
-            <div class="control-group">
-              <label class="control-label" for="energy-unit-select">Unit</label>
-              <select id="energy-unit-select" class="select-dropdown">
-                <option value="kBtu">kBtu</option>
-                <option value="eui" selected>kBtu/ft²</option>
-              </select>
-            </div>
-
-            <!-- Chart Type Selector -->
-            <div class="control-group">
-              <label class="control-label">Chart Type</label>
-              <select id="chart-type-select" class="select-dropdown">
-                <option value="bar" selected>📊 Grouped Bar Chart</option>
-                <option value="doughnut">🍩 Donut Breakdown</option>
-                <option value="horizontalBar">📶 Horizontal Ranked Bar</option>
-                <option value="radar">🕸️ Energy Profile (Radar)</option>
-              </select>
-            </div>
-
-            <div class="control-group end-use-category-control">
-              <label class="control-label" for="category-filter-summary">End-Use Category</label>
-              <div class="end-use-category-controls">
-                <details class="multi-case-details category-filter-details">
-                  <summary id="category-filter-summary">All categories</summary>
-                  <div class="multi-case-options category-filter-options" id="category-filter-options"></div>
-                </details>
-                <label class="custom-checkbox">
-                  <input type="checkbox" id="hide-zeroes-toggle" checked />
-                  <span class="checkmark"></span>
+<div class="comparable-project-table-wrap hidden" id="comparable-project-table-wrap">
+<table class="comparable-project-table" id="comparable-project-table">
+<thead id="comparable-project-table-head"></thead>
+<tbody id="comparable-project-table-body"></tbody>
+</table>
+</div>
+</section>
+<!-- Interactive Controls Toolbar -->
+<section class="card controls-card">
+<div class="controls-toolbar">
+<!-- View Mode -->
+<div class="control-group">
+<label class="control-label" for="view-mode-select">View Mode</label>
+<select class="select-dropdown" id="view-mode-select">
+<option selected="" value="compare">Clustered Column</option>
+<option value="stacked">Stacked Column</option>
+</select>
+</div>
+<!-- Energy Source -->
+<div class="control-group">
+<label class="control-label" for="energy-source-select">Energy Source</label>
+<select class="select-dropdown" id="energy-source-select">
+<option selected="" value="combined">Combined</option>
+<option value="electricity">Electricity</option>
+<option value="natural-gas">Natural Gas</option>
+</select>
+</div>
+<!-- Energy Unit -->
+<div class="control-group">
+<label class="control-label" for="energy-unit-select">Unit</label>
+<select class="select-dropdown" id="energy-unit-select">
+<option value="kBtu">kBtu</option>
+<option selected="" value="eui">kBtu/ft²</option>
+</select>
+</div>
+<!-- Chart Type Selector -->
+<div class="control-group">
+<label class="control-label">Chart Type</label>
+<select class="select-dropdown" id="chart-type-select">
+<option selected="" value="bar">📊 Grouped Bar Chart</option>
+<option value="doughnut">🍩 Donut Breakdown</option>
+<option value="horizontalBar">📶 Horizontal Ranked Bar</option>
+<option value="radar">🕸️ Energy Profile (Radar)</option>
+</select>
+</div>
+<div class="control-group end-use-category-control">
+<label class="control-label" for="category-filter-summary">End-Use Category</label>
+<div class="end-use-category-controls">
+<details class="multi-case-details category-filter-details">
+<summary id="category-filter-summary">All categories</summary>
+<div class="multi-case-options category-filter-options" id="category-filter-options"></div>
+</details>
+<label class="custom-checkbox">
+<input checked="" id="hide-zeroes-toggle" type="checkbox"/>
+<span class="checkmark"></span>
                   Hide Zero Rows (Chart Only)
                 </label>
-              </div>
-            </div>
-
-          </div>
-
-        </section>
-
-        <!-- Interactive Chart Section -->
-        <section class="card chart-card">
-          <div class="card-header chart-card-header">
-            <div class="chart-header-left">
-              <h3 id="chart-main-title">Energy Consumption Comparison by Category</h3>
-              <span id="chart-unit-badge" class="badge badge-primary">Units: kBtu</span>
-            </div>
-            <div class="chart-actions">
-              <button id="download-chart-btn" class="btn btn-sm btn-outline" title="Save Chart as PNG Image">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Chart Section -->
+<section class="card chart-card">
+<div class="card-header chart-card-header">
+<div class="chart-header-left">
+<h3 id="chart-main-title">Energy Consumption Comparison by Category</h3>
+<span class="badge badge-primary" id="chart-unit-badge">Units: kBtu</span>
+</div>
+<div class="chart-actions">
+<button class="btn btn-sm btn-outline" id="download-chart-btn" title="Save Chart as PNG Image">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+<polyline points="7 10 12 15 17 10"></polyline>
+<line x1="12" x2="12" y1="15" y2="3"></line>
+</svg>
                 Export Chart Image
               </button>
-            </div>
-          </div>
-          <div class="chart-container" id="chart-container-wrapper">
-            <canvas id="energy-chart"></canvas>
-          </div>
-        </section>
-
-        <!-- Data Table & Excel Export Section -->
-        <section class="card table-card">
-          <div class="card-header table-card-header">
-            <div class="table-header-left">
-              <h3 id="table-title">Result Table</h3>
-            </div>
-            <div class="table-actions">
-              <button id="copy-excel-btn" class="btn btn-accent btn-highlight"
-                title="Copy formatted table data directly to clipboard">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
+</div>
+</div>
+<div class="chart-container" id="chart-container-wrapper">
+<canvas id="energy-chart"></canvas>
+</div>
+</section>
+<!-- Data Table & Excel Export Section -->
+<section class="card table-card">
+<div class="card-header table-card-header">
+<div class="table-header-left">
+<h3 id="table-title">Result Table</h3>
+</div>
+<div class="table-actions">
+<button class="btn btn-accent btn-highlight" id="copy-excel-btn" title="Copy formatted table data directly to clipboard">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<rect height="13" rx="2" ry="2" width="13" x="9" y="9"></rect>
+<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+</svg>
                 Copy Table for Excel (TSV)
               </button>
-              <button id="export-excel-btn" class="btn btn-primary"
-                title="Download as formatted Excel spreadsheet (.xlsx)">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
+<button class="btn btn-primary" id="export-excel-btn" title="Download as formatted Excel spreadsheet (.xlsx)">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+<polyline points="7 10 12 15 17 10"></polyline>
+<line x1="12" x2="12" y1="15" y2="3"></line>
+</svg>
                 Download Excel (.xlsx)
               </button>
-            </div>
-          </div>
-
-          <!-- Rendered Table Container -->
-          <div class="table-wrapper">
-            <table id="compliance-data-table" class="data-table">
-              <thead id="table-head"></thead>
-              <tbody id="table-body"></tbody>
-              <tfoot id="table-foot"></tfoot>
-            </table>
-          </div>
-        </section>
-
-        <!-- CSV Log Export Section (Method 2) -->
-        <section class="card csv-export-card hidden" id="csv-export-section">
-          <div class="card-header">
-            <div class="card-title-group">
-              <span class="card-step-badge">📁</span>
-              <h3>Export to CSV Log</h3>
-            </div>
-          </div>
-          <div class="csv-path-config-grid">
-            <div class="csv-field-group">
-              <label for="csv-export-filename" class="input-label">Export File Name</label>
-              <input type="text" id="csv-export-filename" class="text-input csv-input"
-                value="example_project_folder - Results.csv" />
-            </div>
-            <div class="csv-field-group">
-              <label for="csv-export-location" class="input-label">Export Location (Model Folder Parent)</label>
-              <div class="csv-location-row">
-                <button type="button" id="csv-browse-folder-btn" class="btn btn-secondary csv-browse-btn"
-                  title="Choose the parent folder of the selected model folder">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                  </svg>
+</div>
+</div>
+<!-- Rendered Table Container -->
+<div class="table-wrapper">
+<table class="data-table" id="compliance-data-table">
+<thead id="table-head"></thead>
+<tbody id="table-body"></tbody>
+<tfoot id="table-foot"></tfoot>
+</table>
+</div>
+</section>
+<!-- CSV Log Export Section (Method 2) -->
+<section class="card csv-export-card hidden" id="csv-export-section">
+<div class="card-header">
+<div class="card-title-group">
+<span class="card-step-badge">📁</span>
+<h3>Export to CSV Log</h3>
+</div>
+</div>
+<div class="csv-path-config-grid">
+<div class="csv-field-group">
+<label class="input-label" for="csv-export-filename">Export File Name</label>
+<input class="text-input csv-input" id="csv-export-filename" type="text" value="example_project_folder - Results.csv"/>
+</div>
+<div class="csv-field-group">
+<label class="input-label" for="csv-export-location">Export Location (Model Folder Parent)</label>
+<div class="csv-location-row">
+<button class="btn btn-secondary csv-browse-btn" id="csv-browse-folder-btn" title="Choose the parent folder of the selected model folder" type="button">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+</svg>
                   Browse…
                 </button>
-                <input type="text" id="csv-export-location" class="text-input csv-input"
-                  placeholder="Default: parent folder of model folder" readonly />
-              </div>
-              <span id="csv-location-status" class="csv-location-status"></span>
-            </div>
-          </div>
-          <div class="csv-export-form">
-            <div class="csv-field-group">
-              <label for="csv-run-id" class="input-label">Model Run ID</label>
-              <input type="text" id="csv-run-id" class="text-input csv-input" placeholder="e.g. Run_01"
-                value="Run_01" />
-            </div>
-            <div class="csv-field-group">
-              <label for="csv-revision" class="input-label">Revision #</label>
-              <input type="text" id="csv-revision" class="text-input csv-input" placeholder="e.g. r33" value="r33" />
-            </div>
-            <div class="csv-field-group">
-              <label for="csv-export-summary" class="input-label">Scenarios to Export</label>
-              <details class="multi-case-details csv-case-details">
-                <summary id="csv-export-summary">All scenarios</summary>
-                <div class="multi-case-options csv-case-options" id="csv-export-options"></div>
-              </details>
-            </div>
-            <button id="export-csv-btn" class="btn btn-primary csv-export-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
+<input class="text-input csv-input" id="csv-export-location" placeholder="Default: parent folder of model folder" readonly="" type="text"/>
+</div>
+<span class="csv-location-status" id="csv-location-status"></span>
+</div>
+</div>
+<div class="csv-export-form">
+<div class="csv-field-group">
+<label class="input-label" for="csv-run-id">Model Run ID</label>
+<input class="text-input csv-input" id="csv-run-id" placeholder="e.g. Run_01" type="text" value="Run_01"/>
+</div>
+<div class="csv-field-group">
+<label class="input-label" for="csv-revision">Revision #</label>
+<input class="text-input csv-input" id="csv-revision" placeholder="e.g. r33" type="text" value="r33"/>
+</div>
+<div class="csv-field-group">
+<label class="input-label" for="csv-export-summary">Scenarios to Export</label>
+<details class="multi-case-details csv-case-details">
+<summary id="csv-export-summary">All scenarios</summary>
+<div class="multi-case-options csv-case-options" id="csv-export-options"></div>
+</details>
+</div>
+<button class="btn btn-primary csv-export-btn" id="export-csv-btn">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+<polyline points="7 10 12 15 17 10"></polyline>
+<line x1="12" x2="12" y1="15" y2="3"></line>
+</svg>
               Export CSV
             </button>
-          </div>
-          <p class="csv-note">Default file name is based on the project folder; default location is the parent folder.
+</div>
+<p class="csv-note">Default file name is based on the project folder; default location is the parent folder.
             Formatted with 3 header rows and 69 columns per scenario row.</p>
-        </section>
-
-        <!-- Append to CSV Log Section (Method 3) -->
-        <section class="card csv-export-card hidden" id="csv-append-section">
-          <div class="card-header">
-            <div class="card-title-group">
-              <span class="card-step-badge">📝</span>
-              <h3>Append Scenarios to CSV Log</h3>
-            </div>
-            <div class="csv-target-info">
-              <span>Base File: </span>
-              <code id="append-target-csv-name">2394-LEED MDL- Results.csv</code>
-            </div>
-          </div>
-
-          <div class="append-section-body">
-            <p class="append-instructions">
+</section>
+<!-- Append to CSV Log Section (Method 3) -->
+<section class="card csv-export-card hidden" id="csv-append-section">
+<div class="card-header">
+<div class="card-title-group">
+<span class="card-step-badge">📝</span>
+<h3>Append Scenarios to CSV Log</h3>
+</div>
+<div class="csv-target-info">
+<span>Base File: </span>
+<code id="append-target-csv-name">2394-LEED MDL- Results.csv</code>
+</div>
+</div>
+<div class="append-section-body">
+<p class="append-instructions">
               Select which scenarios from this run you want to append to the base compliance log:
             </p>
-
-            <div class="append-scenario-selector">
-              <div class="append-selector-header">
-                <strong>Scenarios to Append:</strong>
-                <details class="multi-case-details append-case-details">
-                  <summary id="append-scenario-summary">All scenarios</summary>
-                  <div class="multi-case-options append-case-options" id="append-scenario-options"></div>
-                </details>
-              </div>
-            </div>
-
-            <div class="append-submit-row">
-              <button type="button" id="append-download-csv-btn" class="btn btn-primary btn-lg">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                  <polyline points="7 3 7 8 15 8"></polyline>
-                </svg>
+<div class="append-scenario-selector">
+<div class="append-selector-header">
+<strong>Scenarios to Append:</strong>
+<details class="multi-case-details append-case-details">
+<summary id="append-scenario-summary">All scenarios</summary>
+<div class="multi-case-options append-case-options" id="append-scenario-options"></div>
+</details>
+</div>
+</div>
+<div class="append-submit-row">
+<button class="btn btn-primary btn-lg" id="append-download-csv-btn" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+<polyline points="17 21 17 13 7 13 7 21"></polyline>
+<polyline points="7 3 7 8 15 8"></polyline>
+</svg>
                 Append Selected Scenarios to CSV (Overwrite)
               </button>
-            </div>
-          </div>
-        </section>
-
-      </main>
-    </div> <!-- /#compliance-view -->
-
-    <!-- View 2: Energy Targets Container -->
-    <div id="targets-view" class="view-container hidden">
-      <!-- 2.1 Select Model Run Folder & Files -->
-      <section class="card source-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2>Select Model Run Folder &amp; Files</h2>
-          </div>
-          <div class="quick-tips">
-            <span>Shared with Simulation Results · <strong>ab1–ab4, ap</strong></span>
-          </div>
-        </div>
-
-        <div class="source-selection-grid">
-          <div class="source-group source-group-required">
-            <div class="source-group-label">Required for Results <span>(select either or both)</span></div>
-            <div class="source-group-items source-group-items-required">
-              <div class="selection-slot" id="targets-slot-csv">
-                <div class="slot-header">
-                  <h4>Results CSV</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="targets-clear-csv-btn" title="Clear Results CSV">×</button>
-                </div>
-                <div class="compact-drop-zone" id="targets-drop-zone-csv">
-                  <input type="file" id="targets-browser-csv-input" accept=".csv" class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📊</div>
-                    <div class="compact-drop-label" id="targets-csv-status-label">Drop CSV or choose</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="targets-browse-csv-btn" class="btn btn-sm btn-primary">Browse CSV</button>
-                      <button type="button" id="targets-load-sample-csv-btn" class="btn btn-sm btn-outline"
-                        title="Load sample example_project_folder - Results.csv">Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="and-or-connector" aria-label="and or">
-                <span class="and-or-pill">AND / OR</span>
-              </div>
-
-              <div class="selection-slot" id="targets-slot-folder">
-                <div class="slot-header">
-                  <h4>Model Run Folder</h4>
-                  <button type="button" class="slot-clear-btn hidden" id="targets-clear-folder-btn" title="Clear Model Run Folder">×</button>
-                </div>
-                <div class="compact-drop-zone" id="targets-drop-zone-folder">
-                  <input type="file" id="targets-browser-folder-input" webkitdirectory directory multiple class="hidden-file-input" />
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📁</div>
-                    <div class="compact-drop-label" id="targets-folder-status-label">Drop model run folder</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" id="targets-browse-folder-btn" class="btn btn-sm btn-primary">Browse Folder</button>
-                      <button type="button" id="targets-load-sample-folder-btn" class="btn btn-sm btn-outline"
-                        title="Load sample example_project_folder">Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="source-group source-group-eui targets-disabled-group" aria-disabled="true">
-            <div class="source-group-label">For EUI Comparison <span>(not used on this tab)</span></div>
-            <div class="source-group-items source-group-items-eui">
-              <div class="selection-slot">
-                <div class="slot-header"><h4>CBECC Model Workbook</h4></div>
-                <div class="compact-drop-zone">
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📗</div>
-                    <div class="compact-drop-label">Not used on this tab</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" class="btn btn-sm btn-primary" disabled>Browse .xlsm</button>
-                      <button type="button" class="btn btn-sm btn-outline" disabled>Sample</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="selection-slot">
-                <div class="slot-header"><h4>EUI Comparison Workbook</h4></div>
-                <div class="compact-drop-zone">
-                  <div class="compact-drop-content">
-                    <div class="compact-drop-icon">📈</div>
-                    <div class="compact-drop-label">Not used on this tab</div>
-                    <div class="compact-slot-actions">
-                      <button type="button" class="btn btn-sm btn-primary" disabled>Browse .xlsx</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2.2 Standard & Utility Cost & Building Area Type -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2>Standard &amp; Utility Cost &amp; Building Area Type</h2>
-          </div>
-          <span class="table-subtitle">Select compliance standard, utility &amp; GHG rates, and building area BPF breakdown</span>
-        </div>
-
-        <div class="section-2-grid targets-section-2-grid">
-          <!-- Left: Standard -->
-          <div class="section-2-col">
-            <div class="subcard-header">
-              <h4 class="subcard-title">Standard</h4>
-              <span id="targets-metric-note" class="subcard-hint">Metric: site energy, two checks</span>
-            </div>
-            <div class="utility-cost-fields">
-              <div class="utility-cost-field">
-                <label for="targets-standard-select">Compliance Standard</label>
-                <select id="targets-standard-select" class="select-dropdown"></select>
-              </div>
-              <div class="utility-cost-field hidden" id="targets-climate-zone-wrap">
-                <label for="targets-climate-zone-select">Climate Zone (ASHRAE 90.1-2019)</label>
-                <select id="targets-climate-zone-select" class="select-dropdown"></select>
-              </div>
-              <div class="utility-cost-field">
-                <label for="targets-conditioned-area">Net Conditioned Area (ft²)</label>
-                <input id="targets-conditioned-area" type="number" min="0" step="1" placeholder="From loaded model" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Middle: Utility Cost & GHG Factors -->
-          <div class="section-2-col utility-cost-subcol">
-            <div class="subcard-header">
-              <h4 class="subcard-title">Utility Cost &amp; GHG Factors</h4>
-              <span class="subcard-hint">Used for energy cost, savings &amp; LEED v4.1 GHG</span>
-            </div>
-            <div class="utility-cost-fields">
-              <div class="utility-cost-field">
-                <label for="targets-elec-rate">Electricity ($/kWh)</label>
-                <input id="targets-elec-rate" type="number" min="0" step="0.0001" value="0.1013" />
-              </div>
-              <div class="utility-cost-field">
-                <label for="targets-gas-rate">Natural Gas ($/therm)</label>
-                <input id="targets-gas-rate" type="number" min="0" step="0.001" value="1.283" />
-              </div>
-              <div class="utility-cost-field">
-                <label for="targets-elec-ghg">Electricity GHG (lb CO₂e/MWh)</label>
-                <input id="targets-elec-ghg" type="number" min="0" step="0.001" value="635.267" />
-              </div>
-              <div class="utility-cost-field">
-                <label for="targets-gas-ghg">Natural Gas GHG (kg CO₂e/MBtu)</label>
-                <input id="targets-gas-ghg" type="number" min="0" step="0.01" value="53.11" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Building Area Type table -->
-          <div class="section-2-col">
-            <div class="subcard-header">
-              <h4 class="subcard-title">Building Area Type</h4>
-              <span id="targets-area-table-note" class="subcard-hint">Include enclosed parking garage area in the building area type(s) it serves.</span>
-            </div>
-            <div class="table-wrapper">
-              <table class="data-table targets-area-table">
-                <thead id="targets-area-table-head"></thead>
-                <tbody id="targets-area-table-body"></tbody>
-                <tfoot id="targets-area-table-foot"></tfoot>
-              </table>
-            </div>
-            <div id="targets-area-check" class="targets-area-check"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Workspace revealed once scenarios are loaded -->
-      <div id="targets-workspace" class="targets-workspace hidden">
-        <!-- 2.3 Scenarios -->
-        <section class="card scenarios-container" aria-label="Energy target scenario selection">
-          <div class="scenario-selection-row">
-            <strong class="scenario-selection-title">Scenarios</strong>
-            <label class="scenario-select-label" for="targets-baseline-select">Baseline
-              <select id="targets-baseline-select" class="select-dropdown scenario-select"></select>
-            </label>
-            <label class="scenario-select-label" for="targets-proposed-select">Proposed
-              <select id="targets-proposed-select" class="select-dropdown scenario-select"></select>
-            </label>
-            <span class="subcard-hint">Independent of Results tab · Baseline required</span>
-          </div>
-        </section>
-
-        <!-- 2.4 Energy Target Calculation -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>Energy Target Calculation</h2>
-            </div>
-            <span class="table-subtitle">Proposed model adjustments, end-use breakdown, and compliance checks</span>
-          </div>
-
-          <!-- Proposed Model Adjustments (3 sub-cards) -->
-          <div class="targets-adjustments-grid">
-            <div class="targets-adj-card">
-              <div class="subcard-header">
-                <h4 class="subcard-title">DHW Energy Adjustment</h4>
-                <span class="subcard-hint">Heat pump DHW modeled as electric resistance</span>
-              </div>
-              <div class="utility-cost-field">
-                <label for="targets-dhw-factor">Adjustment Factor (0.00 – 1.50)</label>
-                <input id="targets-dhw-factor" type="number" min="0" max="1.5" step="0.01" value="1.00" />
-              </div>
-              <p id="targets-dhw-note" class="targets-adj-note">Applied only to proposed Service Water Heating electricity.</p>
-            </div>
-
-            <div class="targets-adj-card">
-              <div class="subcard-header">
-                <h4 class="subcard-title">Solar PV</h4>
-                <span class="subcard-hint">On-site renewable generation</span>
-              </div>
-              <div class="targets-pv-inputs">
-                <div class="utility-cost-field">
-                  <label for="targets-pv-watts">W/ft²</label>
-                  <input id="targets-pv-watts" type="number" min="0" step="0.05" value="0.5" />
-                </div>
-                <div class="utility-cost-field">
-                  <label for="targets-pv-yield">kWh/kW-yr</label>
-                  <input id="targets-pv-yield" type="number" min="0" step="10" value="1000" />
-                </div>
-              </div>
-              <div class="targets-pv-override-row">
-                <label class="custom-checkbox">
-                  <input type="checkbox" id="targets-pv-override-cb" />
-                  <span class="checkmark"></span>
+</div>
+</div>
+</section>
+</main>
+</div> <!-- /#compliance-view -->
+<!-- View 2: Energy Targets Container -->
+<div class="view-container hidden" id="targets-view">
+<!-- 2.1 Select Model Run Folder & Files -->
+<section class="card source-card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Select Model Run Folder &amp; Files</h2>
+</div>
+<div class="quick-tips">
+<span>Shared with Simulation Results · <strong>ab1–ab4, ap</strong></span>
+</div>
+</div>
+<div class="source-selection-grid">
+<div class="source-group source-group-required">
+<div class="source-group-label">Required for Results <span>(select either or both)</span></div>
+<div class="source-group-items source-group-items-required">
+<div class="selection-slot" id="targets-slot-csv">
+<div class="slot-header">
+<h4>Results CSV</h4>
+<button class="slot-clear-btn hidden" id="targets-clear-csv-btn" title="Clear Results CSV" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="targets-drop-zone-csv">
+<input accept=".csv" class="hidden-file-input" id="targets-browser-csv-input" type="file"/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📊</div>
+<div class="compact-drop-label" id="targets-csv-status-label">Drop CSV or choose</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="targets-browse-csv-btn" type="button">Browse CSV</button>
+<button class="btn btn-sm btn-outline" id="targets-load-sample-csv-btn" title="Load sample example_project_folder - Results.csv" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+<div aria-label="and or" class="and-or-connector">
+<span class="and-or-pill">AND / OR</span>
+</div>
+<div class="selection-slot" id="targets-slot-folder">
+<div class="slot-header">
+<h4>Model Run Folder</h4>
+<button class="slot-clear-btn hidden" id="targets-clear-folder-btn" title="Clear Model Run Folder" type="button">×</button>
+</div>
+<div class="compact-drop-zone" id="targets-drop-zone-folder">
+<input class="hidden-file-input" directory="" id="targets-browser-folder-input" multiple="" type="file" webkitdirectory=""/>
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📁</div>
+<div class="compact-drop-label" id="targets-folder-status-label">Drop model run folder</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" id="targets-browse-folder-btn" type="button">Browse Folder</button>
+<button class="btn btn-sm btn-outline" id="targets-load-sample-folder-btn" title="Load sample example_project_folder" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div aria-disabled="true" class="source-group source-group-eui targets-disabled-group">
+<div class="source-group-label">For EUI Comparison <span>(not used on this tab)</span></div>
+<div class="source-group-items source-group-items-eui">
+<div class="selection-slot">
+<div class="slot-header"><h4>CBECC Model Workbook</h4></div>
+<div class="compact-drop-zone">
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📗</div>
+<div class="compact-drop-label">Not used on this tab</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" disabled="" type="button">Browse .xlsm</button>
+<button class="btn btn-sm btn-outline" disabled="" type="button">Sample</button>
+</div>
+</div>
+</div>
+</div>
+<div class="selection-slot">
+<div class="slot-header"><h4>EUI Comparison Workbook</h4></div>
+<div class="compact-drop-zone">
+<div class="compact-drop-content">
+<div class="compact-drop-icon">📈</div>
+<div class="compact-drop-label">Not used on this tab</div>
+<div class="compact-slot-actions">
+<button class="btn btn-sm btn-primary" disabled="" type="button">Browse .xlsx</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2.2 Standard & Utility Cost & Building Area Type -->
+<section class="card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Standard &amp; Utility Cost &amp; Building Area Type</h2>
+</div>
+<span class="table-subtitle">Select compliance standard, utility &amp; GHG rates, and building area BPF breakdown</span>
+</div>
+<div class="section-2-grid targets-section-2-grid">
+<!-- Left: Standard -->
+<div class="section-2-col">
+<div class="subcard-header">
+<h4 class="subcard-title">Standard</h4>
+<span class="subcard-hint" id="targets-metric-note">Metric: site energy, two checks</span>
+</div>
+<div class="utility-cost-fields">
+<div class="utility-cost-field">
+<label for="targets-standard-select">Compliance Standard</label>
+<select class="select-dropdown" id="targets-standard-select"></select>
+</div>
+<div class="utility-cost-field hidden" id="targets-climate-zone-wrap">
+<label for="targets-climate-zone-select">Climate Zone (ASHRAE 90.1-2019)</label>
+<select class="select-dropdown" id="targets-climate-zone-select"></select>
+</div>
+<div class="utility-cost-field">
+<label for="targets-conditioned-area">Net Conditioned Area (ft²)</label>
+<input id="targets-conditioned-area" min="0" placeholder="From loaded model" step="1" type="number"/>
+</div>
+</div>
+</div>
+<!-- Middle: Utility Cost & GHG Factors -->
+<div class="section-2-col utility-cost-subcol">
+<div class="subcard-header">
+<h4 class="subcard-title">Utility Cost &amp; GHG Factors</h4>
+<span class="subcard-hint">Used for energy cost, savings &amp; LEED v4.1 GHG</span>
+</div>
+<div class="utility-cost-fields">
+<div class="utility-cost-field">
+<label for="targets-elec-rate">Electricity ($/kWh)</label>
+<input id="targets-elec-rate" min="0" step="0.0001" type="number" value="0.1013"/>
+</div>
+<div class="utility-cost-field">
+<label for="targets-gas-rate">Natural Gas ($/therm)</label>
+<input id="targets-gas-rate" min="0" step="0.001" type="number" value="1.283"/>
+</div>
+<div class="utility-cost-field">
+<label for="targets-elec-ghg">Electricity GHG (lb CO₂e/MWh)</label>
+<input id="targets-elec-ghg" min="0" step="0.001" type="number" value="635.267"/>
+</div>
+<div class="utility-cost-field">
+<label for="targets-gas-ghg">Natural Gas GHG (kg CO₂e/MBtu)</label>
+<input id="targets-gas-ghg" min="0" step="0.01" type="number" value="53.11"/>
+</div>
+</div>
+</div>
+<!-- Right: Building Area Type table -->
+<div class="section-2-col">
+<div class="subcard-header">
+<h4 class="subcard-title">Building Area Type</h4>
+<span class="subcard-hint" id="targets-area-table-note">Include enclosed parking garage area in the building area type(s) it serves.</span>
+</div>
+<div class="table-wrapper">
+<table class="data-table targets-area-table">
+<thead id="targets-area-table-head"></thead>
+<tbody id="targets-area-table-body"></tbody>
+<tfoot id="targets-area-table-foot"></tfoot>
+</table>
+</div>
+<div class="targets-area-check" id="targets-area-check"></div>
+</div>
+</div>
+</section>
+<!-- Workspace revealed once scenarios are loaded -->
+<div class="targets-workspace hidden" id="targets-workspace">
+<!-- 2.3 Scenarios -->
+<section aria-label="Energy target scenario selection" class="card scenarios-container">
+<div class="scenario-selection-row">
+<strong class="scenario-selection-title">Scenarios</strong>
+<label class="scenario-select-label" for="targets-baseline-select">Baseline
+              <select class="select-dropdown scenario-select" id="targets-baseline-select"></select>
+</label>
+<label class="scenario-select-label" for="targets-proposed-select">Proposed
+              <select class="select-dropdown scenario-select" id="targets-proposed-select"></select>
+</label>
+<span class="subcard-hint">Independent of Results tab · Baseline required</span>
+</div>
+</section>
+<!-- 2.4 Energy Target Calculation -->
+<section class="card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Energy Target Calculation</h2>
+</div>
+<span class="table-subtitle">Proposed model adjustments, end-use breakdown, and compliance checks</span>
+</div>
+<!-- Proposed Model Adjustments (3 sub-cards) -->
+<div class="targets-adjustments-grid">
+<div class="targets-adj-card">
+<div class="subcard-header">
+<h4 class="subcard-title">DHW Energy Adjustment</h4>
+<span class="subcard-hint">Heat pump DHW modeled as electric resistance</span>
+</div>
+<div class="utility-cost-field">
+<label for="targets-dhw-factor">Adjustment Factor (0.00 – 1.50)</label>
+<input id="targets-dhw-factor" max="1.5" min="0" step="0.01" type="number" value="1.00"/>
+</div>
+<p class="targets-adj-note" id="targets-dhw-note">Applied only to proposed Service Water Heating electricity.</p>
+</div>
+<div class="targets-adj-card">
+<div class="subcard-header">
+<h4 class="subcard-title">Solar PV</h4>
+<span class="subcard-hint">On-site renewable generation</span>
+</div>
+<div class="targets-pv-inputs">
+<div class="utility-cost-field">
+<label for="targets-pv-watts">W/ft²</label>
+<input id="targets-pv-watts" min="0" step="0.05" type="number" value="0.5"/>
+</div>
+<div class="utility-cost-field">
+<label for="targets-pv-yield">kWh/kW-yr</label>
+<input id="targets-pv-yield" min="0" step="10" type="number" value="1000"/>
+</div>
+</div>
+<div class="targets-pv-override-row">
+<label class="custom-checkbox">
+<input id="targets-pv-override-cb" type="checkbox"/>
+<span class="checkmark"></span>
                   Override (kWh/yr)
                 </label>
-                <input id="targets-pv-override-kwh" type="number" min="0" step="100" value="0" disabled />
-              </div>
-              <p id="targets-pv-result" class="targets-adj-note"></p>
-            </div>
-
-            <div class="targets-adj-card">
-              <div class="subcard-header">
-                <h4 class="subcard-title">Unregulated Loads</h4>
-                <span class="subcard-hint">Receptacle / process equipment rule</span>
-              </div>
-              <label class="custom-checkbox">
-                <input type="checkbox" id="targets-unreg-cb" />
-                <span class="checkmark"></span>
+<input disabled="" id="targets-pv-override-kwh" min="0" step="100" type="number" value="0"/>
+</div>
+<p class="targets-adj-note" id="targets-pv-result"></p>
+</div>
+<div class="targets-adj-card">
+<div class="subcard-header">
+<h4 class="subcard-title">Unregulated Loads</h4>
+<span class="subcard-hint">Receptacle / process equipment rule</span>
+</div>
+<label class="custom-checkbox">
+<input id="targets-unreg-cb" type="checkbox"/>
+<span class="checkmark"></span>
                 Claim unregulated load savings
               </label>
-              <p id="targets-unreg-note" class="targets-adj-note"></p>
-            </div>
-          </div>
-
-          <!-- End-Use Table -->
-          <div class="table-wrapper targets-enduse-wrap">
-            <table class="data-table targets-enduse-table">
-              <thead>
-                <tr>
-                  <th rowspan="2" class="cat-col">End-Use</th>
-                  <th rowspan="2" class="center-col">Regulated</th>
-                  <th colspan="5" class="scenario-group-header">Baseline</th>
-                  <th colspan="5" class="scenario-group-header">Proposed</th>
-                </tr>
-                <tr>
-                  <th class="num-col">Elec (kWh)</th>
-                  <th class="num-col">Gas (therms)</th>
-                  <th class="num-col">Total (MBtu)</th>
-                  <th class="num-col">EUI (kBtu/ft²)</th>
-                  <th class="num-col">Cost ($/ft²)</th>
-                  <th class="num-col">Elec (kWh)</th>
-                  <th class="num-col">Gas (therms)</th>
-                  <th class="num-col">Total (MBtu)</th>
-                  <th class="num-col">EUI (kBtu/ft²)</th>
-                  <th class="num-col">Cost ($/ft²)</th>
-                </tr>
-              </thead>
-              <tbody id="targets-enduse-body"></tbody>
-              <tfoot id="targets-enduse-foot"></tfoot>
-            </table>
-          </div>
-
-          <!-- Check Panels -->
-          <div id="targets-checks-container" class="targets-checks-container"></div>
-        </section>
-
-        <!-- 2.5 Target Charts -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>Target Charts</h2>
-            </div>
-            <span class="table-subtitle">Performance vs. target, end-use intensity comparison, and path to target</span>
-          </div>
-          <div class="targets-charts-grid">
-            <div class="targets-chart-box targets-chart-wide">
-              <h4>Performance vs. Target</h4>
-              <div class="targets-canvas-wrap targets-canvas-short">
-                <canvas id="targets-chart-performance"></canvas>
-              </div>
-            </div>
-            <div class="targets-chart-box">
-              <h4>End-Use Comparison</h4>
-              <div class="targets-canvas-wrap">
-                <canvas id="targets-chart-enduse"></canvas>
-              </div>
-            </div>
-            <div class="targets-chart-box">
-              <h4>Path to Target (Waterfall)</h4>
-              <div class="targets-canvas-wrap">
-                <canvas id="targets-chart-waterfall"></canvas>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div> <!-- /#targets-view -->
-
-    <!-- View 3: Model QC Container -->
-    <div id="qc-view" class="view-container hidden">
-      <!-- QC Ingestion & File Selection Card -->
-      <section class="card source-card qc-source-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="card-step-badge">1</span>
-            <h2>Model QC: Select Model Run Folder &amp; Workbook</h2>
-          </div>
-          <div class="quick-tips">
-            <span>Compares <strong>ab1 (Baseline)</strong> &amp; <strong>ap (Proposed)</strong> vs <strong>QC
-                Tab</strong></span>
-          </div>
-        </div>
-
-        <div class="qc-ingestion-grid">
-          <!-- Drop Box 1: Model Run Folder -->
-          <div class="source-box drop-box qc-drop-box" id="qc-drop-folder">
-            <input type="file" id="qc-folder-input" webkitdirectory directory multiple class="hidden-file-input" />
-            <div class="drop-content">
-              <div class="drop-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </div>
-              <div class="drop-text">
-                <strong>Model Run Folder</strong>
-                <p>Contains <code>ab1/</code>, <code>ap/</code> folders &amp; <code>*.ibd-Detail</code> files</p>
-              </div>
-              <div class="drop-actions">
-                <button type="button" id="qc-browse-folder-btn" class="btn btn-primary btn-sm">Choose Folder</button>
-              </div>
-              <div id="qc-folder-status" class="source-status-info hidden"></div>
-            </div>
-          </div>
-
-          <!-- Drop Box 2: CBECC Model Workbook (.xlsm) -->
-          <div class="source-box drop-box qc-drop-box" id="qc-drop-wb">
-            <input type="file" id="qc-wb-input" accept=".xlsm,.xlsx" class="hidden-file-input" />
-            <div class="drop-content">
-              <div class="drop-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="8" y1="13" x2="16" y2="13"></line>
-                  <line x1="8" y1="17" x2="16" y2="17"></line>
-                </svg>
-              </div>
-              <div class="drop-text">
-                <strong>CBECC Model Workbook (.xlsm)</strong>
-                <p>Must contain the <code>QC</code> worksheet</p>
-              </div>
-              <div class="drop-actions">
-                <button type="button" id="qc-browse-wb-btn" class="btn btn-primary btn-sm">Choose Excel File</button>
-              </div>
-              <div id="qc-wb-status" class="source-status-info hidden"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="qc-sample-bar">
-          <button type="button" id="qc-load-sample-btn" class="btn btn-secondary">
-            ⚡ Load Example 2 Project &amp; Workbook (example_project_folder2)
-          </button>
-        </div>
-      </section>
-
-      <!-- Dynamic QC Workspace -->
-      <div id="qc-workspace" class="qc-workspace"></div>
-    </div> <!-- /#qc-view -->
-
-    <!-- View 3: Reports Container (Envelope Area Tables 1 & 2) -->
-    <div id="reports-view" class="view-container hidden">
-      <div id="reports-workspace" class="reports-workspace"></div>
-    </div> <!-- /#reports-view -->
-
-    <!-- O'Brien360 Official Brand Footer -->
-    <footer class="app-footer">
-      <div class="footer-stripe"></div>
-      <div class="footer-content">
-        <p class="footer-address">
-          <strong>O'Brien360</strong> &nbsp;|&nbsp; 710 Second Avenue, Suite 925 &nbsp;|&nbsp; Seattle, WA 98104
-          &nbsp;|&nbsp; 206-621-8626 &nbsp;|&nbsp; <a href="https://www.obrien360.com" target="_blank"
-            rel="noopener noreferrer">www.obrien360.com</a>
-        </p>
-        <p class="footer-tagline"><em>Sustainability Expertise for the Built Environment</em></p>
-      </div>
-    </footer>
-
-    <!-- Floating Toast Notification for Excel Copy -->
-    <div id="toast" class="toast hidden">
-      <div class="toast-icon">✅</div>
-      <div class="toast-body">
-        <strong id="toast-title">Copied to Clipboard!</strong>
-        <p id="toast-message">Data formatted for Excel. Press Ctrl+V in your spreadsheet.</p>
-      </div>
-    </div>
-
-  </div>
-
-  <script src="targets_module.js?v=1.0"></script>
-  <script src="qc_module.js?v=1.1"></script>
-  <script src="reports_module.js?v=1.1"></script>
-  <script src="app.js?v=3.1"></script>
+<p class="targets-adj-note" id="targets-unreg-note"></p>
+</div>
+</div>
+<!-- End-Use Table -->
+<div class="table-wrapper targets-enduse-wrap">
+<table class="data-table targets-enduse-table">
+<thead>
+<tr>
+<th class="cat-col" rowspan="2">End-Use</th>
+<th class="center-col" rowspan="2">Regulated</th>
+<th class="scenario-group-header" colspan="5">Baseline</th>
+<th class="scenario-group-header" colspan="5">Proposed</th>
+</tr>
+<tr>
+<th class="num-col">Elec (kWh)</th>
+<th class="num-col">Gas (therms)</th>
+<th class="num-col">Total (MBtu)</th>
+<th class="num-col">EUI (kBtu/ft²)</th>
+<th class="num-col">Cost ($/ft²)</th>
+<th class="num-col">Elec (kWh)</th>
+<th class="num-col">Gas (therms)</th>
+<th class="num-col">Total (MBtu)</th>
+<th class="num-col">EUI (kBtu/ft²)</th>
+<th class="num-col">Cost ($/ft²)</th>
+</tr>
+</thead>
+<tbody id="targets-enduse-body"></tbody>
+<tfoot id="targets-enduse-foot"></tfoot>
+</table>
+</div>
+<!-- Check Panels -->
+<div class="targets-checks-container" id="targets-checks-container"></div>
+</section>
+<!-- 2.5 Target Charts -->
+<section class="card">
+<div class="card-header">
+<div class="card-title-group">
+<h2>Target Charts</h2>
+</div>
+<span class="table-subtitle">Performance vs. target, end-use intensity comparison, and path to target</span>
+</div>
+<div class="targets-charts-grid">
+<div class="targets-chart-box targets-chart-wide">
+<h4>Performance vs. Target</h4>
+<div class="targets-canvas-wrap targets-canvas-short">
+<canvas id="targets-chart-performance"></canvas>
+</div>
+</div>
+<div class="targets-chart-box">
+<h4>End-Use Comparison</h4>
+<div class="targets-canvas-wrap">
+<canvas id="targets-chart-enduse"></canvas>
+</div>
+</div>
+<div class="targets-chart-box">
+<h4>Path to Target (Waterfall)</h4>
+<div class="targets-canvas-wrap">
+<canvas id="targets-chart-waterfall"></canvas>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div> <!-- /#targets-view -->
+<!-- View 3: Model QC Container -->
+<div class="view-container hidden" id="qc-view">
+<section class="card source-card"><div class="card-header"><div class="card-title-group"><h2>Select Model Run Folder &amp; Files</h2></div><div class="quick-tips"><span>Compares <strong>ab1</strong> and <strong>ap</strong> · shared model inputs</span></div></div><div class="source-selection-grid"><div class="source-group source-group-required"><div class="source-group-label">Required for Model QC <span>(both for full QC)</span></div><div class="source-group-items source-group-items-required"><div class="selection-slot" id="qc-slot-folder"><div class="slot-header"><h4>Model Run Folder</h4></div><div class="compact-drop-zone" id="qc-drop-folder"><input class="hidden-file-input" directory="" id="qc-folder-input" multiple="" type="file" webkitdirectory=""/><div class="compact-drop-content"><div class="compact-drop-icon">📁</div><div class="compact-drop-label" id="qc-folder-status">ab1/, ap/ and *.ibd-Detail</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" id="qc-browse-folder-btn" type="button">Browse Folder</button><button class="btn btn-sm btn-outline" id="qc-load-sample-btn" type="button">Sample</button></div></div></div></div><div class="and-or-connector"><span class="and-or-pill">AND</span></div><div class="selection-slot" id="qc-slot-wb"><div class="slot-header"><h4>CBECC Model Workbook</h4></div><div class="compact-drop-zone" id="qc-drop-wb"><input accept=".xlsm,.xlsx" class="hidden-file-input" id="qc-wb-input" type="file"/><div class="compact-drop-content"><div class="compact-drop-icon">📗</div><div class="compact-drop-label" id="qc-wb-status">Workbook with QC sheet</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" id="qc-browse-wb-btn" type="button">Browse .xlsm</button><button class="btn btn-sm btn-outline" id="qc-load-sample-wb-btn" type="button">Sample</button></div></div></div></div></div></div><div aria-disabled="true" class="source-group source-group-eui targets-disabled-group"><div class="source-group-label">Not applicable to Model QC <span>(not used on this tab)</span></div><div class="source-group-items source-group-items-eui"><div class="selection-slot"><div class="slot-header"><h4>Results CSV</h4></div><div class="compact-drop-zone"><div class="compact-drop-content"><div class="compact-drop-icon">📊</div><div class="compact-drop-label">Not used on this tab</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" disabled="" type="button">Browse CSV</button></div></div></div></div><div class="selection-slot"><div class="slot-header"><h4>EUI Comparison Workbook</h4></div><div class="compact-drop-zone"><div class="compact-drop-content"><div class="compact-drop-icon">📈</div><div class="compact-drop-label">Not used on this tab</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" disabled="" type="button">Browse .xlsm</button></div></div></div></div></div></div></div></section>
+<!-- Dynamic QC Workspace -->
+<div class="qc-workspace" id="qc-workspace"></div>
+</div> <!-- /#qc-view -->
+<!-- View 3: Reports Container (Envelope Area Tables 1 & 2) -->
+<div class="view-container hidden" id="reports-view">
+<section class="card source-card"><div class="card-header"><div class="card-title-group"><h2>Select Model Run Folder &amp; Files</h2></div><div class="quick-tips"><span>Model folder shared with other tabs; supports additional reports in the future</span></div></div><div class="source-selection-grid"><div class="source-group source-group-required"><div class="source-group-label">Required for Reports <span>(model folder only)</span></div><div class="source-group-items source-group-items-required"><div class="selection-slot" id="reports-slot-folder"><div class="slot-header"><h4>Model Run Folder</h4></div><div class="compact-drop-zone" id="reports-drop-zone"><input class="hidden-file-input" directory="" id="reports-folder-input" multiple="" type="file" webkitdirectory=""/><div class="compact-drop-content"><div class="compact-drop-icon">📁</div><div class="compact-drop-label" id="reports-folder-status">Select a model folder; reports use files inside it</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" id="reports-browse-folder-btn" type="button">Browse Folder</button><button class="btn btn-sm btn-outline" id="rep-load-sample2-btn" type="button">Sample</button></div></div></div></div></div></div><div aria-disabled="true" class="source-group source-group-eui targets-disabled-group"><div class="source-group-label">Not applicable to Reports <span>(not used on this tab)</span></div><div class="source-group-items source-group-items-eui"><div class="selection-slot"><div class="slot-header"><h4>Results CSV</h4></div><div class="compact-drop-zone"><div class="compact-drop-content"><div class="compact-drop-icon">📊</div><div class="compact-drop-label">Not used on this tab</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" disabled="" type="button">Browse CSV</button></div></div></div></div><div class="selection-slot"><div class="slot-header"><h4>EUI Comparison Workbook</h4></div><div class="compact-drop-zone"><div class="compact-drop-content"><div class="compact-drop-icon">📈</div><div class="compact-drop-label">Not used on this tab</div><div class="compact-slot-actions"><button class="btn btn-sm btn-primary" disabled="" type="button">Browse .xlsm</button></div></div></div></div></div></div></div></section>
+<div class="reports-workspace" id="reports-workspace"></div>
+</div> <!-- /#reports-view -->
+<!-- O'Brien360 Official Brand Footer -->
+<footer class="app-footer">
+<div class="footer-stripe"></div>
+<div class="footer-content">
+<p class="footer-address">
+<strong>O'Brien360</strong>  |  710 Second Avenue, Suite 925  |  Seattle, WA 98104
+           |  206-621-8626  |  <a href="https://www.obrien360.com" rel="noopener noreferrer" target="_blank">www.obrien360.com</a>
+</p>
+<p class="footer-tagline"><em>Sustainability Expertise for the Built Environment</em></p>
+</div>
+</footer>
+<!-- Floating Toast Notification for Excel Copy -->
+<div class="toast hidden" id="toast">
+<div class="toast-icon">✅</div>
+<div class="toast-body">
+<strong id="toast-title">Copied to Clipboard!</strong>
+<p id="toast-message">Data formatted for Excel. Press Ctrl+V in your spreadsheet.</p>
+</div>
+</div>
+</div>
+<script src="targets_module.js?v=1.0"></script>
+<script src="qc_module.js?v=1.4"></script>
+<script src="reports_module.js?v=1.5"></script>
+<script src="app.js?v=3.1"></script>
 </body>
-
 </html>

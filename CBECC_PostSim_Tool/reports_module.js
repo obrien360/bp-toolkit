@@ -820,87 +820,11 @@
 
     let html = '';
 
-    // Top Project Banner / Folder Selector
-    html += `
-      <section class="card reports-header-card">
-        <div class="reports-header-content">
-          <div class="reports-title-block">
-            <div class="reports-badge-row">
-              <span class="report-type-badge">DOE Compliance Workbook</span>
-              <span class="report-spec-badge">Envelope Area Tab</span>
-            </div>
-            <h2>Envelope Area Tables 1 &amp; 2</h2>
-            <p class="reports-subhead">
-              Auto-extracted and aggregated from CBECC <code>* - ap - LEEDSummary.csv</code> for direct copy-paste into DOE Compliance Workbook.
-            </p>
-          </div>
-
-          <div class="reports-folder-status-box">
-            ${hasData ? `
-              <div class="folder-linked-indicator">
-                <span class="status-dot green"></span>
-                <div class="folder-meta">
-                  <strong>Active Folder: ${escapeHtml(state.folderName || 'Selected Project')}</strong>
-                  <span class="file-path-hint">Found: <code>${escapeHtml(state.csvFileName || '...')}</code></span>
-                  ${state.sourceTab ? `<span class="source-tab-tag">Linked from ${escapeHtml(state.sourceTab)}</span>` : ''}
-                </div>
-              </div>
-              <div class="folder-switch-actions">
-                <button type="button" id="rep-change-folder-btn" class="btn btn-outline btn-sm">Change Folder / File</button>
-              </div>
-            ` : `
-              <div class="folder-empty-indicator">
-                <span class="status-dot yellow"></span>
-                <span>No Project Folder Selected Yet</span>
-              </div>
-            `}
-          </div>
-        </div>
-
-        ${!hasData ? `
-          <!-- Ingestion Drop Area when no folder loaded -->
-          <div class="reports-drop-grid">
-            <div class="source-box drop-box reports-drop-box" id="reports-drop-zone">
-              <input type="file" id="reports-folder-input" webkitdirectory directory multiple class="hidden-file-input" />
-              <input type="file" id="reports-file-input" accept=".csv" class="hidden-file-input" />
-              <div class="drop-content">
-                <div class="drop-icon">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                </div>
-                <div class="drop-text">
-                  <strong>Drop Project Run Folder or LEEDSummary CSV</strong>
-                  <p>Auto-detects <code>* - ap - LEEDSummary.csv</code> in folder</p>
-                </div>
-                <div class="drop-actions">
-                  <button type="button" id="reports-browse-folder-btn" class="btn btn-primary btn-sm">Choose Folder</button>
-                  <button type="button" id="reports-browse-file-btn" class="btn btn-outline btn-sm">Choose CSV File</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="reports-sample-shortcuts">
-              <h4>Quick Load Example Projects</h4>
-              <p>Test with included sample model runs:</p>
-              <div class="sample-btn-group">
-                <button type="button" id="rep-load-sample2-btn" class="btn btn-secondary">
-                  ⚡ Load Example 2 (example_project_folder2)
-                </button>
-                <button type="button" id="rep-load-sample1-btn" class="btn btn-secondary">
-                  ⚡ Load Example 1 (example_project_folder)
-                </button>
-              </div>
-            </div>
-          </div>
-        ` : ''}
-      </section>
-    `;
-
-    if (!hasData) {
-      container.innerHTML = html;
-      bindReportsEvents();
-      return;
-    }
-
+      syncReportsUploadStatus();
+      if (!hasData) {
+        container.innerHTML = '<div class="empty-state-card"><h3>Select a Model Run Folder above to begin.</h3><p>The Reports tab extracts proposed envelope surfaces for DOE compliance tables.</p></div>';
+        return;
+      }
     // Sub-view switcher tabs
     html += `
       <div class="reports-view-switcher">
@@ -1236,61 +1160,7 @@
 
   // Event Listeners Binding
   function bindReportsEvents() {
-    // Drop Zone & File Browsing
-    const dropZone = document.getElementById('reports-drop-zone');
-    const folderInput = document.getElementById('reports-folder-input');
-    const fileInput = document.getElementById('reports-file-input');
-    const browseFolderBtn = document.getElementById('reports-browse-folder-btn');
-    const browseFileBtn = document.getElementById('reports-browse-file-btn');
-    const changeFolderBtn = document.getElementById('rep-change-folder-btn');
-    const loadSample2Btn = document.getElementById('rep-load-sample2-btn');
-    const loadSample1Btn = document.getElementById('rep-load-sample1-btn');
-
-    if (browseFolderBtn && folderInput) {
-      browseFolderBtn.addEventListener('click', () => folderInput.click());
-    }
-    if (browseFileBtn && fileInput) {
-      browseFileBtn.addEventListener('click', () => fileInput.click());
-    }
-    if (folderInput) {
-      folderInput.addEventListener('change', e => handleBrowserFiles(e.target.files, 'Reports Tab Folder'));
-    }
-    if (fileInput) {
-      fileInput.addEventListener('change', e => handleBrowserFiles(e.target.files, 'Reports Tab CSV'));
-    }
-
-    if (dropZone) {
-      dropZone.addEventListener('dragover', e => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-      });
-      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-      dropZone.addEventListener('drop', e => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-        if (e.dataTransfer && e.dataTransfer.files) {
-          handleBrowserFiles(e.dataTransfer.files, 'Reports Tab Drag-and-Drop');
-        }
-      });
-    }
-
-    if (changeFolderBtn) {
-      changeFolderBtn.addEventListener('click', () => {
-        state.bigTable1 = [];
-        state.bigTable2 = [];
-        state.table1Agg = [];
-        state.table2Agg = [];
-        renderReportsWorkspace();
-      });
-    }
-
-    if (loadSample2Btn) {
-      loadSample2Btn.addEventListener('click', () => loadReportsData('example_project_folder2', 'example_project_folder2', 'Example 2 Button'));
-    }
-    if (loadSample1Btn) {
-      loadSample1Btn.addEventListener('click', () => loadReportsData('example_project_folder', 'example_project_folder', 'Example 1 Button'));
-    }
-
+      // File selection controls live in the persistent index.html source card.
     // Sub-view switcher
     const subtabBtns = document.querySelectorAll('#reports-subtab-control .seg-btn');
     subtabBtns.forEach(btn => {
@@ -1425,9 +1295,106 @@
       .replace(/'/g, '&#39;');
   }
 
+    function syncReportsUploadStatus() {
+      const folder = document.getElementById('reports-folder-status');
+      const file = document.getElementById('reports-file-status');
+      if (folder) folder.textContent = state.folderName || 'Select a model folder; reports use files inside it';
+      if (file) file.textContent = state.csvFileName || '* - ap - LEEDSummary.csv';
+      document.getElementById('reports-slot-folder')?.classList.toggle('active-loaded', Boolean(state.folderName));
+      document.getElementById('reports-slot-file')?.classList.toggle('active-loaded', Boolean(state.csvFileName));
+    }
+
+  // Folder drops expose directory entries rather than a populated FileList.
+async function collectDroppedFiles(dataTransfer) {
+  const items = Array.from(dataTransfer.items || []);
+  const handles = await Promise.all(items.map(item =>
+    typeof item.getAsFileSystemHandle === 'function' ? item.getAsFileSystemHandle() : null
+  ));
+
+  const files = [];
+  function addFile(file, relativePath) {
+    Object.defineProperty(file, 'webkitRelativePath', { value: relativePath, configurable: true });
+    files.push(file);
+  }
+
+  async function collectHandle(handle, parentPath = '') {
+    const relativePath = parentPath ? `${parentPath}/${handle.name}` : handle.name;
+
+    if (handle.kind === 'file') {
+      addFile(await handle.getFile(), relativePath);
+      return;
+    }
+
+    for await (const [, child] of handle.entries()) {
+      await collectHandle(child, relativePath);
+    }
+  }
+
+  if (handles.some(Boolean)) {
+    for (const handle of handles) {
+      if (handle) await collectHandle(handle);
+    }
+    return files;
+  }
+
+  const entries = items
+    .map(item => typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null)
+    .filter(Boolean);
+
+  if (entries.length === 0) return Array.from(dataTransfer.files || []);
+
+  async function collectEntry(entry, parentPath = '') {
+    const relativePath = parentPath ? `${parentPath}/${entry.name}` : entry.name;
+
+    if (entry.isFile) {
+      const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+      addFile(file, relativePath);
+      return;
+    }
+
+    if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const children = [];
+      let batch;
+      do {
+        batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        children.push(...batch);
+      } while (batch.length > 0);
+
+      for (const child of children) {
+        await collectEntry(child, relativePath);
+      }
+    }
+  }
+
+  for (const entry of entries) {
+    await collectEntry(entry);
+  }
+  return files;
+}
+
+
+    function bindReportsUploads() {
+      const folderInput = document.getElementById('reports-folder-input');
+      // Reports accepts a model folder only; CSVs are discovered inside it.
+      document.getElementById('reports-browse-folder-btn')?.addEventListener('click', () => folderInput?.click());
+      folderInput?.addEventListener('change', e => handleBrowserFiles(e.target.files, 'Reports Tab Folder'));
+      ['reports-drop-zone'].forEach(id => {
+        const zone = document.getElementById(id);
+        if (!zone) return;
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', e => {
+          e.preventDefault(); zone.classList.remove('dragover');
+          collectDroppedFiles(e.dataTransfer).then(files => { if (files.length) handleBrowserFiles(files, 'Reports Tab Drag-and-Drop'); else showToast('No Files Found', 'Could not read the dropped folder. Try Browse Folder.', 'error'); }).catch(err => { console.error('Reports folder drop failed:', err); showToast('Folder Drop Failed', err.message, 'error'); });
+        });
+      });
+      document.getElementById('rep-load-sample2-btn')?.addEventListener('click', () => loadReportsData('example_project_folder2', 'example_project_folder2', 'Example 2 Button'));
+    }
   // Public Module API
   window.ReportsModule = {
     init: function () {
+      bindReportsUploads();
       renderReportsWorkspace();
 
       // Check shared state if a folder was already selected in another tab

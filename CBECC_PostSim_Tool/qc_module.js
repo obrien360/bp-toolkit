@@ -1636,6 +1636,94 @@
     }
   }
 
+  async function loadSampleQCWorkbook() {
+    showToast('Loading Sample Workbook', 'Fetching the example CBECC Model Workbook...', 'info');
+    try {
+      const response = await fetch('CBECC Model Workbook - example2.xlsm');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const file = new File(
+        [await response.blob()],
+        'CBECC Model Workbook - example2.xlsm',
+        { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' }
+      );
+      await handleExcelUpload(file);
+    } catch (err) {
+      console.error('Error loading sample QC workbook:', err);
+      showToast('Load Error', 'Could not load sample workbook: ' + err.message, 'error');
+    }
+  }
+
+
+  // Folder drops expose directory entries rather than a populated FileList.
+async function collectDroppedFiles(dataTransfer) {
+  const items = Array.from(dataTransfer.items || []);
+  const handles = await Promise.all(items.map(item =>
+    typeof item.getAsFileSystemHandle === 'function' ? item.getAsFileSystemHandle() : null
+  ));
+
+  const files = [];
+  function addFile(file, relativePath) {
+    Object.defineProperty(file, 'webkitRelativePath', { value: relativePath, configurable: true });
+    files.push(file);
+  }
+
+  async function collectHandle(handle, parentPath = '') {
+    const relativePath = parentPath ? `${parentPath}/${handle.name}` : handle.name;
+
+    if (handle.kind === 'file') {
+      addFile(await handle.getFile(), relativePath);
+      return;
+    }
+
+    for await (const [, child] of handle.entries()) {
+      await collectHandle(child, relativePath);
+    }
+  }
+
+  if (handles.some(Boolean)) {
+    for (const handle of handles) {
+      if (handle) await collectHandle(handle);
+    }
+    return files;
+  }
+
+  const entries = items
+    .map(item => typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null)
+    .filter(Boolean);
+
+  if (entries.length === 0) return Array.from(dataTransfer.files || []);
+
+  async function collectEntry(entry, parentPath = '') {
+    const relativePath = parentPath ? `${parentPath}/${entry.name}` : entry.name;
+
+    if (entry.isFile) {
+      const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+      addFile(file, relativePath);
+      return;
+    }
+
+    if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const children = [];
+      let batch;
+      do {
+        batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        children.push(...batch);
+      } while (batch.length > 0);
+
+      for (const child of children) {
+        await collectEntry(child, relativePath);
+      }
+    }
+  }
+
+  for (const entry of entries) {
+    await collectEntry(entry);
+  }
+  return files;
+}
+
+
   // Global init
   function initQCModule() {
     // Ingestion controls in index.html
@@ -1643,6 +1731,7 @@
     const folderBrowseBtn = document.getElementById('qc-browse-folder-btn');
     const folderDropZone = document.getElementById('qc-drop-folder');
     const loadSampleBtn = document.getElementById('qc-load-sample-btn');
+      const loadSampleWbBtn = document.getElementById('qc-load-sample-wb-btn');
 
     if (folderBrowseBtn && folderInput) {
       folderBrowseBtn.addEventListener('click', () => folderInput.click());
@@ -1659,7 +1748,7 @@
       folderDropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         folderDropZone.classList.remove('dragover');
-        if (e.dataTransfer.files) handleBrowserFolderUpload(e.dataTransfer.files);
+        collectDroppedFiles(e.dataTransfer).then(files => { if (files.length) handleBrowserFolderUpload(files); else showToast('No Files Found', 'Could not read the dropped folder. Try Browse Folder.', 'error'); }).catch(err => { console.error('QC folder drop failed:', err); showToast('Folder Drop Failed', err.message, 'error'); });
       });
     }
 
@@ -1693,6 +1782,9 @@
 
     if (loadSampleBtn) {
       loadSampleBtn.addEventListener('click', loadSampleQCData);
+    }
+    if (loadSampleWbBtn) {
+      loadSampleWbBtn.addEventListener('click', loadSampleQCWorkbook);
     }
 
     // Render empty state
