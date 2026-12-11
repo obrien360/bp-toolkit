@@ -3614,3 +3614,30 @@ body.dark-theme .chip-count {
 .center-col {
   text-align: center;
 }
+
+/* Energy Targets only, below calculation table. Inherit current theme palette. */
+#targets-checks-container .targets-checks-grid {gap:14px;align-items:stretch}
+#targets-checks-container .targets-check-panel {padding:15px 17px;min-width:0}
+#targets-checks-container .targets-check-header {margin-bottom:3px}
+#targets-checks-container .targets-check-header h4 {font-size:1rem;font-weight:750;line-height:1.4}
+#targets-checks-container .targets-check-note {margin:2px 0 9px;font-size:.75rem;color:var(--text-secondary);line-height:1.5}
+#targets-checks-container .targets-step-list {display:grid;gap:0;margin-top:7px}
+#targets-checks-container .targets-step-row {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 14px;padding:6px 0;border-bottom:1px solid var(--border-subtle)}
+#targets-checks-container .targets-step-row span {color:var(--text-secondary);font-size:.8rem}
+#targets-checks-container .targets-step-row strong {font-size:.84rem;text-align:right;font-variant-numeric:tabular-nums}
+#targets-checks-container .targets-step-key {font-weight:700}
+#targets-checks-container .targets-step-key span {color:var(--text-primary);font-weight:700}
+#targets-checks-container .targets-step-outcome {margin-top:12px;padding:9px 12px;border-radius:var(--radius-sm);font-weight:700;background:var(--bg-surface);border:1px solid var(--border-color)}
+#targets-checks-container .targets-step-outcome.pass {border-color:var(--ob360-sage)}
+#targets-checks-container .targets-step-outcome.fail {border-color:var(--error-color, #b91c1c)}
+#targets-view .targets-charts-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+#targets-view .targets-charts-grid > .targets-chart-box {grid-column:auto !important;min-width:0}
+#targets-view .targets-charts-grid > .targets-chart-box:nth-child(3) {grid-column:1 / -1 !important}
+#targets-view .targets-charts-grid > .targets-chart-box:nth-child(-n+2) {padding:10px;}
+#targets-view .targets-chart-box:nth-child(1) .targets-canvas-wrap,
+#targets-view .targets-chart-box:nth-child(2) .targets-canvas-wrap {height:300px}
+#targets-view .targets-chart-box:nth-child(3) .targets-canvas-wrap {height:350px}
+@media(max-width:720px){
+  #targets-view .targets-charts-grid {grid-template-columns:minmax(0,1fr)}
+  #targets-view .targets-charts-grid > .targets-chart-box:nth-child(3) {grid-column:1 !important}
+}

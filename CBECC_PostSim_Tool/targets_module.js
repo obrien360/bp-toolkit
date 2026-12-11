@@ -517,6 +517,22 @@
     });
   }
 
+  function parseLocalizedNumber(rawValue) {
+    if (typeof rawValue !== 'string') rawValue = String(rawValue ?? '');
+    const trimmed = rawValue.trim();
+    if (!trimmed) return 0;
+
+    const parts = new Intl.NumberFormat(undefined, { useGrouping: true }).formatToParts(12345.6);
+    const decimalSeparator = parts.find(part => part.type === 'decimal')?.value || '.';
+    const groupSeparator = parts.find(part => part.type === 'group')?.value;
+
+    let normalized = trimmed.replace(/\u00a0|\u202f/g, '');
+    if (groupSeparator) normalized = normalized.split(groupSeparator).join('');
+    if (decimalSeparator !== '.') normalized = normalized.split(decimalSeparator).join('.');
+
+    return Number(normalized.replace(/,/g, '').replace(/'/g, '').replace(/\s/g, '')) || 0;
+  }
+
   function getThemeChartColors() {
     const isDark = typeof document !== 'undefined' && document.body.classList.contains('dark-theme');
     return {
@@ -629,7 +645,7 @@
 
     const areaInput = el('targets-conditioned-area');
     if (areaInput && document.activeElement !== areaInput) {
-      areaInput.value = uiState.netConditionedArea > 0 ? Math.round(uiState.netConditionedArea) : '';
+      areaInput.value = uiState.netConditionedArea > 0 ? fmt(Math.round(uiState.netConditionedArea), 0) : '';
     }
 
     const head = el('targets-area-table-head');
@@ -719,22 +735,10 @@
     }
     foot.innerHTML = `<tr>${footCells.join('')}</tr>`;
 
-    if (checkEl) {
-      const condArea = uiState.netConditionedArea;
-      if (condArea <= 0 && totalRowArea <= 0) {
-        checkEl.className = 'targets-area-check';
-        checkEl.textContent = 'Enter Net Conditioned Area to verify area breakdown.';
-      } else {
-        const diffPct = condArea > 0 ? Math.abs(totalRowArea - condArea) / condArea * 100 : 100;
-        if (diffPct > 1.0) {
-          checkEl.className = 'targets-area-check warn';
-          checkEl.textContent = `⚠ Row total (${fmt(totalRowArea, 0)} ft²) differs from Net Conditioned Area (${fmt(condArea, 0)} ft²) by ${fmt(diffPct, 1)}% (> 1%).`;
-        } else {
-          checkEl.className = 'targets-area-check ok';
-          checkEl.textContent = `✓ Row total matches Net Conditioned Area (${fmt(totalRowArea, 0)} ft²).`;
-        }
-      }
-    }
+    // No mismatch warning: the area-type allocation may intentionally differ
+    // from the net conditioned area used for EUI calculations.
+    if (checkEl) { checkEl.textContent = ''; checkEl.className = 'targets-area-check hidden'; }
+
   }
 
   function renderScenarioSelectors() {
@@ -759,19 +763,15 @@
   function renderAdjustmentsUI(analysis) {
     const dhwNote = el('targets-dhw-note');
     if (dhwNote) {
-      const f = uiState.dhwFactor;
-      if (f === 0) {
+      const cop = 1 / uiState.dhwFactor;
+      const input = el('targets-dhw-factor');
+      if (input && document.activeElement !== input) input.value = cop.toFixed(2);
+      if (cop < 1) {
         dhwNote.className = 'targets-adj-note warn';
-        dhwNote.textContent = '⚠ Factor is 0: proposed electric DHW energy is zeroed out.';
-      } else if (f > 1) {
-        dhwNote.className = 'targets-adj-note warn';
-        dhwNote.textContent = '⚠ Factor > 1.00 increases proposed electric DHW energy.';
-      } else if (f < 1 && f > 0) {
-        dhwNote.className = 'targets-adj-note ok';
-        dhwNote.textContent = `Equivalent COP = ${fmt(1 / f, 2)}`;
+        dhwNote.textContent = '⚠ COP below 1.00 increases proposed DHW electricity. Verify the overall system performance.';
       } else {
         dhwNote.className = 'targets-adj-note';
-        dhwNote.textContent = 'Applied only to proposed Service Water Heating electricity.';
+        dhwNote.textContent = `Adjusted proposed DHW electricity = modeled electricity ÷ ${fmt(cop, 2)} COP. COP 1.00 = no adjustment.`;
       }
     }
 
@@ -896,119 +896,127 @@
       const c = analysis.c407;
       const r = c.regCheck;
       const s = c.siteCheck;
-      container.innerHTML = `
-        <div class="targets-checks-grid">
-          <div class="targets-check-panel ${r.pass ? 'pass' : 'fail'}">
-            <div class="targets-check-header">
-              <h4>1. Regulated Site Energy (C407.3 item 2.1)</h4>
-              <span class="targets-status-badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
-            </div>
-            <p class="targets-check-formula">No renewables · Target = BBUE + BPF<sub>reg</sub> × BBRE · PCIt = Target / BBP · PCI = PBP / BBP</p>
-            <div class="targets-check-metrics">
-              <div><span>BBUE</span><strong>${fmt(c.bbue / 1000, 0)} MBtu</strong></div>
-              <div><span>BBRE</span><strong>${fmt(c.bbre / 1000, 0)} MBtu</strong></div>
-              <div><span>BBP</span><strong>${fmt(c.bbp / 1000, 0)} MBtu</strong></div>
-              <div><span>BPF<sub>reg</sub></span><strong>${fmt(r.bpfReg, 3)}</strong></div>
-              <div><span>Target</span><strong>${fmt(r.targetKbtu / 1000, 0)} MBtu</strong></div>
-              <div><span>PCIt</span><strong>${fmt(r.pcit, 3)}</strong></div>
-              <div><span>PBP</span><strong>${fmt(c.pbp / 1000, 0)} MBtu</strong></div>
-              <div><span>PCI</span><strong>${fmt(r.pci, 3)}</strong></div>
-            </div>
-            <div class="targets-check-margin">
-              Margin: <strong>${r.margin >= 0 ? '+' : ''}${fmt(r.margin, 3)}</strong> (${fmt(r.pctBelowTarget, 1)}% below PCIt)
-            </div>
-          </div>
-
-          <div class="targets-check-panel ${s.pass ? 'pass' : 'fail'}">
-            <div class="targets-check-header">
-              <h4>2. Total Site Energy (C407.3 item 2.2)</h4>
-              <span class="targets-status-badge ${s.pass ? 'pass' : 'fail'}">${s.pass ? 'PASS' : 'FAIL'}</span>
-            </div>
-            <p class="targets-check-formula">Allowed = BPF<sub>site</sub> × BBP · Net proposed = PBP − PV · Passes when Net proposed / BBP ≤ BPF<sub>site</sub></p>
-            <div class="targets-check-metrics">
-              <div><span>BBP</span><strong>${fmt(c.bbp / 1000, 0)} MBtu</strong></div>
-              <div><span>BPF<sub>site</sub></span><strong>${fmt(s.bpfSite, 3)}</strong></div>
-              <div><span>Allowed</span><strong>${fmt(s.allowedKbtu / 1000, 0)} MBtu</strong></div>
-              <div><span>PBP</span><strong>${fmt(c.pbp / 1000, 0)} MBtu</strong></div>
-              <div><span>Solar PV</span><strong>${fmt(s.pvKbtu / 1000, 1)} MBtu</strong></div>
-              <div><span>Net Proposed</span><strong>${fmt(s.netProposedKbtu / 1000, 0)} MBtu</strong></div>
-              <div><span>Net Ratio</span><strong>${fmt(s.ratio, 3)}</strong></div>
-              <div><span>Target Ratio</span><strong>${fmt(s.bpfSite, 3)}</strong></div>
-            </div>
-            <div class="targets-check-margin">
-              Margin: <strong>${s.margin >= 0 ? '+' : ''}${fmt(s.margin, 3)}</strong> (${fmt(s.pctBelowTarget, 1)}% below target)
-            </div>
-          </div>
-        </div>`;
+      const line = (label, value, emphasis = false) => `<div class="targets-step-row${emphasis ? ' targets-step-key' : ''}"><span>${label}</span><strong>${value}</strong></div>`;
+      const block = (title, note, pass, rows, margin) => `
+        <section class="targets-check-panel ${pass ? 'pass' : 'fail'}">
+          <div class="targets-check-header"><div><h4>${title}</h4><p class="targets-check-note">${note}</p></div></div>
+          <div class="targets-step-list">${rows.join('')}</div>
+          <div class="targets-step-outcome ${pass ? 'pass' : 'fail'}">${pass ? '✓ COMPLIES' : '✗ DOES NOT COMPLY'} · margin ${fmt(margin, 3)}</div>
+        </section>`;
+      container.innerHTML = `<div class="targets-checks-grid">
+        ${block('Regulated Site Energy', 'C407.3 item 2.1 · renewables and unregulated savings excluded', r.pass, [
+          line('Baseline regulated (BBRE)', `${fmt(c.bbre / 1000, 0)} MBtu`),
+          line('Baseline unregulated (BBUE)', `${fmt(c.bbue / 1000, 0)} MBtu`),
+          line('Baseline total (BBP)', `${fmt(c.bbp / 1000, 0)} MBtu`),
+          line('Regulated BPF (weighted)', fmt(r.bpfReg, 3)),
+          line('Target = BBUE + BPF × BBRE', `${fmt(r.targetKbtu / 1000, 0)} MBtu`),
+          line('Proposed building (PBP)', `${fmt(c.pbp / 1000, 0)} MBtu`),
+          line('PCIt = Target ÷ BBP', fmt(r.pcit, 3), true),
+          line('PCI = PBP ÷ BBP', fmt(r.pci, 3), true)
+        ], r.margin)}
+        ${block('Total Site Energy', 'C407.3 item 2.2 · includes eligible renewables', s.pass, [
+          line('Baseline total (BBP)', `${fmt(c.bbp / 1000, 0)} MBtu`),
+          line('Site energy target (weighted)', fmt(s.bpfSite, 3)),
+          line('Allowed = target × BBP', `${fmt(s.allowedKbtu / 1000, 0)} MBtu`),
+          line('Proposed building (PBP)', `${fmt(c.pbp / 1000, 0)} MBtu`),
+          line('Solar PV credit', `−${fmt(s.pvKbtu / 1000, 1)} MBtu`),
+          line('Net proposed = PBP − PV', `${fmt(s.netProposedKbtu / 1000, 0)} MBtu`),
+          line('Target ratio', fmt(s.bpfSite, 3), true),
+          line('Net proposed ÷ BBP', fmt(s.ratio, 3), true)
+        ], s.margin)}
+      </div>`;
     } else if (analysis.leedV41) {
-      const l = analysis.leedV41;
-      const mc = l.cost;
-      const mg = l.ghg;
-      container.innerHTML = `
-        <div class="targets-checks-grid">
-          <div class="targets-check-panel ${mc.pass ? 'pass' : 'fail'}">
-            <div class="targets-check-header">
-              <h4>LEED v4.1 Energy Cost (90.1-2019 PRM / ACP 111)</h4>
-              <span class="targets-status-badge ${mc.pass ? 'pass' : 'fail'}">${mc.pass ? 'PASS' : 'FAIL'}</span>
-            </div>
-            <p class="targets-check-formula">PCIt = (BBUEC + BPF × BBREC) / BBP · PCI = (PBP − PV) / BBP${mc.capApplied ? ' (5% renewables cap applied)' : ''}</p>
-            <div class="targets-check-metrics">
-              <div><span>BBUEC</span><strong>$${fmt(mc.bbuec, 0)}</strong></div>
-              <div><span>BBREC</span><strong>$${fmt(mc.bbrec, 0)}</strong></div>
-              <div><span>BBP</span><strong>$${fmt(mc.bbp, 0)}</strong></div>
-              <div><span>BPF</span><strong>${fmt(l.bpf, 3)}</strong></div>
-              <div><span>PCIt</span><strong>${fmt(mc.pcit, 3)}</strong></div>
-              <div><span>Proposed − PV</span><strong>$${fmt(mc.pbp, 0)}</strong></div>
-              <div><span>PCI</span><strong>${fmt(mc.pci, 3)}</strong></div>
-              <div><span>% Below PCIt</span><strong>${fmt(mc.pctBelowPcit, 1)}%</strong></div>
-            </div>
-            <div class="targets-check-margin">
-              ${mc.capApplied ? `5% PV cap penalty: +${fmt(mc.capPenalty, 3)} · ` : ''}Margin: <strong>${fmt(mc.pcit - mc.pci, 3)}</strong>
-            </div>
-          </div>
-
-          <div class="targets-check-panel ${mg.pass ? 'pass' : 'fail'}">
-            <div class="targets-check-header">
-              <h4>LEED v4.1 GHG Emissions (90.1-2019 PRM / ACP 111)</h4>
-              <span class="targets-status-badge ${mg.pass ? 'pass' : 'fail'}">${mg.pass ? 'PASS' : 'FAIL'}</span>
-            </div>
-            <p class="targets-check-formula">PCIt = (BBUE<sub>GHG</sub> + BPF × BBRE<sub>GHG</sub>) / BBP<sub>GHG</sub> · PCI = (PBP − PV) / BBP${mg.capApplied ? ' (5% renewables cap applied)' : ''}</p>
-            <div class="targets-check-metrics">
-              <div><span>BBUE</span><strong>${fmt(mg.bbue / 1000, 1)} MT</strong></div>
-              <div><span>BBRE</span><strong>${fmt(mg.bbre / 1000, 1)} MT</strong></div>
-              <div><span>BBP</span><strong>${fmt(mg.bbp / 1000, 1)} MT</strong></div>
-              <div><span>BPF</span><strong>${fmt(l.bpf, 3)}</strong></div>
-              <div><span>PCIt</span><strong>${fmt(mg.pcit, 3)}</strong></div>
-              <div><span>Proposed − PV</span><strong>${fmt(mg.pbp / 1000, 1)} MT</strong></div>
-              <div><span>PCI</span><strong>${fmt(mg.pci, 3)}</strong></div>
-              <div><span>% Below PCIt</span><strong>${fmt(mg.pctBelowPcit, 1)}%</strong></div>
-            </div>
-            <div class="targets-check-margin">
-              ${mg.capApplied ? `5% PV cap penalty: +${fmt(mg.capPenalty, 3)} · ` : ''}Margin: <strong>${fmt(mg.pcit - mg.pci, 3)}</strong>
-            </div>
-          </div>
-        </div>`;
+      const l = analysis.leedV41, mc = l.cost, mg = l.ghg;
+      const line = (label, value, key = false) => `<div class="targets-step-row${key ? ' targets-step-key' : ''}"><span>${label}</span><strong>${value}</strong></div>`;
+      const panel = (title, note, m, unit, scale, isGHG) => `<section class="targets-check-panel ${m.pass ? 'pass' : 'fail'}">
+        <div class="targets-check-header"><div><h4>${title}</h4><p class="targets-check-note">${note}</p></div></div>
+        <div class="targets-step-list">
+          ${line(`Baseline regulated ${isGHG ? 'emissions' : 'cost'} (BBRE)`, `${isGHG ? '' : '$'}${fmt(m.bbre / scale, isGHG ? 1 : 0)} ${unit}`)}
+          ${line(`Baseline unregulated ${isGHG ? 'emissions' : 'cost'} (BBUE)`, `${isGHG ? '' : '$'}${fmt(m.bbue / scale, isGHG ? 1 : 0)} ${unit}`)}
+          ${line('Baseline total (BBP)', `${isGHG ? '' : '$'}${fmt(m.bbp / scale, isGHG ? 1 : 0)} ${unit}`)}
+          ${line('BPF (weighted)', fmt(l.bpf, 3))}
+          ${line('PCIt = (BBUE + BPF × BBRE) ÷ BBP', fmt(m.pcit, 3), true)}
+          ${line('Proposed after renewable adjustment', `${isGHG ? '' : '$'}${fmt(m.pbp / scale, isGHG ? 1 : 0)} ${unit}`)}
+          ${line('PCI = adjusted proposed ÷ BBP', fmt(m.pci, 3), true)}
+          ${line('Improvement below PCIt', `${fmt(m.pctBelowPcit, 1)}%`, true)}
+          ${m.capApplied ? line('Renewable cap adjustment', `+${fmt(m.capPenalty, 3)} PCI`) : ''}
+        </div><div class="targets-step-outcome ${m.pass ? 'pass' : 'fail'}">${m.pass ? '✓ PCI ≤ PCIt' : '✗ PCI > PCIt'} · margin ${fmt(m.pcit - m.pci, 3)}</div>
+      </section>`;
+      container.innerHTML = `<div class="targets-checks-grid">
+        ${panel('LEED v4.1 Energy Cost', 'ASHRAE 90.1-2019 PRM · ACP 111 · energy cost metric', mc, '/yr', 1, false)}
+        ${panel('LEED v4.1 GHG Emissions', 'ASHRAE 90.1-2019 PRM · ACP 111 · emissions metric', mg, 'MT', 1000, true)}
+      </div>`;
     } else if (analysis.leedV40) {
-      const v4 = analysis.leedV40;
-      container.innerHTML = `
-        <div class="targets-checks-grid">
-          <div class="targets-check-panel info">
-            <div class="targets-check-header">
-              <h4>LEED v4.0 Energy Cost Improvement</h4>
-              <span class="targets-status-badge info">INFO</span>
-            </div>
-            <p class="targets-check-formula">% Cost Improvement = (Baseline Cost − (Proposed Cost − PV Cost)) / Baseline Cost · Compare against the LEED v4 point table.</p>
-            <div class="targets-check-metrics">
-              <div><span>Baseline Cost</span><strong>$${fmt(v4.baselineCost, 0)}/yr</strong></div>
-              <div><span>Proposed Cost</span><strong>$${fmt(v4.proposedCost, 0)}/yr</strong></div>
-              <div><span>Solar PV Credit</span><strong>$${fmt(v4.pvCost, 0)}/yr</strong></div>
-              <div><span>Net Proposed Cost</span><strong>$${fmt(v4.netProposedCost, 0)}/yr</strong></div>
-              <div><span>Annual Savings</span><strong>$${fmt(v4.costSavings, 0)}/yr</strong></div>
-              <div><span>% Cost Improvement</span><strong>${fmt(v4.pctImprovement, 1)}%</strong></div>
-            </div>
-          </div>
-        </div>`;
+      const v = analysis.leedV40;
+      const line = (label, value, key = false) => `<div class="targets-step-row${key ? ' targets-step-key' : ''}"><span>${label}</span><strong>${value}</strong></div>`;
+      container.innerHTML = `<div class="targets-checks-grid"><section class="targets-check-panel info">
+        <div class="targets-check-header"><div><h4>LEED v4.0 Energy Cost Improvement</h4><p class="targets-check-note">Annual energy cost improvement · no BPF applied</p></div></div>
+        <div class="targets-step-list">
+          ${line('Baseline annual energy cost', `$${fmt(v.baselineCost, 0)}/yr`)}
+          ${line('Proposed annual energy cost', `$${fmt(v.proposedCost, 0)}/yr`)}
+          ${line('Solar PV cost credit', `−$${fmt(v.pvCost, 0)}/yr`)}
+          ${line('Net proposed = proposed − PV', `$${fmt(v.netProposedCost, 0)}/yr`)}
+          ${line('Savings = baseline − net proposed', `$${fmt(v.costSavings, 0)}/yr`)}
+          ${line('Improvement = savings ÷ baseline', `${fmt(v.pctImprovement, 1)}%`, true)}
+        </div><div class="targets-step-outcome">${fmt(v.pctImprovement, 1)}% cost improvement · compare with LEED v4 point thresholds</div>
+      </section></div>`;
     }
+  }
+
+  function polishOtherTargetChecks() {
+    const root = el('targets-checks-container');
+    if (!root) return;
+    root.querySelectorAll('.targets-check-panel').forEach(panel => {
+      if (panel.querySelector('.targets-step-list')) return;
+      const header = panel.querySelector('.targets-check-header h4');
+      if (header) {
+        const title = header.textContent;
+        header.textContent = title.replace(/^\d+\.\s*/, '').replace(/\s*\(90\.1.*$/, '');
+        if (title.includes('90.1') || title.includes('LEED v4.0')) {
+          const note = document.createElement('p');
+          note.className = 'targets-check-note';
+          note.textContent = title.includes('LEED v4.0') ? 'Annual energy cost improvement · no BPF applied' : 'ASHRAE 90.1-2019 PRM · ACP 111';
+          header.after(note);
+        }
+      }
+      const formula = panel.querySelector('.targets-check-formula');
+      const metrics = panel.querySelector('.targets-check-metrics');
+      if (metrics) {
+        metrics.classList.add('targets-step-list');
+        const isGHG = header?.textContent.includes('GHG');
+        metrics.querySelectorAll(':scope > div').forEach(row => {
+          row.classList.add('targets-step-row');
+          const span = row.querySelector('span');
+          if (!span) return;
+          const key = span.textContent.trim();
+          const labels = {
+            BBUE: isGHG ? 'Baseline unregulated emissions (BBUE)' : 'Baseline unregulated cost (BBUEC)',
+            BBRE: isGHG ? 'Baseline regulated emissions (BBRE)' : 'Baseline regulated cost (BBREC)',
+            BBP: 'Baseline total (BBP)',
+            BPF: 'Building performance factor (weighted)',
+            PCIt: isGHG ? 'PCIt = (BBUE GHG + BPF × BBRE GHG) ÷ BBP GHG' : 'PCIt = (BBUEC + BPF × BBREC) ÷ BBP',
+            PCI: 'PCI = proposed after PV adjustment ÷ BBP',
+            'Proposed − PV': 'Proposed after renewable credit',
+            '% Below PCIt': 'Improvement below PCIt',
+            'Cost Savings': 'Annual energy cost savings',
+            'Percent Savings': 'Cost improvement = (baseline − net proposed) ÷ baseline',
+            'Baseline Cost': 'Baseline annual energy cost',
+            'Proposed Cost': 'Proposed annual energy cost',
+            'PV Cost': 'Solar PV cost credit',
+            'Net Proposed Cost': 'Net proposed = proposed − PV',
+            '% Cost Improvement': '% improvement = (baseline − net proposed) ÷ baseline'
+          };
+          if (labels[key]) span.textContent = labels[key];
+          if (['PCIt','PCI','% Below PCIt','Percent Savings'].includes(key)) row.classList.add('targets-step-key');
+        });
+      }
+      formula?.remove();
+      const margin = panel.querySelector('.targets-check-margin');
+      if (margin) {
+        margin.classList.add('targets-step-outcome');
+        margin.classList.add(panel.classList.contains('pass') ? 'pass' : panel.classList.contains('fail') ? 'fail' : '');
+      }
+    });
   }
 
   function destroyCharts() {
@@ -1019,6 +1027,34 @@
       }
     });
   }
+
+  const targetValueLabels = {
+    id: 'targetValueLabels',
+    afterDatasetsDraw(chart, args, opts) {
+      if (!opts || !opts.enabled) return;
+      const { ctx, chartArea } = chart;
+      ctx.save(); ctx.fillStyle = opts.color || '#334155'; ctx.font = '600 10px sans-serif';
+      chart.data.datasets.forEach((dataset, di) => {
+        if (dataset.hidden || dataset.label === 'Target') return;
+        const meta = chart.getDatasetMeta(di);
+        meta.data.forEach((element, i) => {
+          const raw = dataset.data[i];
+          const val = Array.isArray(raw) ? raw[1] - raw[0] : raw;
+          if (!Number.isFinite(val)) return;
+          const pos = element.tooltipPosition();
+          const text = Number(val).toLocaleString(undefined, { maximumFractionDigits: opts.decimals ?? 2 });
+          if (chart.options.indexAxis === 'y') {
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, Math.min(pos.x + 5, chartArea.right - 38), pos.y);
+          } else {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText(text, pos.x, Math.max(chartArea.top + 12, element.y - 4));
+          }
+        });
+      });
+      ctx.restore();
+    }
+  };
 
   function renderCharts(analysis) {
     if (typeof Chart === 'undefined') return;
@@ -1077,6 +1113,11 @@
             ctx.moveTo(xTgt, yCenter - bandH / 2);
             ctx.lineTo(xTgt, yCenter + bandH / 2);
             ctx.stroke();
+            ctx.fillStyle = colors.text;
+            ctx.font = '600 11px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`Target ${fmt(tgt, 3)}`, Math.min(xTgt + 5, chartArea.right - 76), yCenter - bandH / 2 - 3);
           });
           ctx.restore();
         }
@@ -1102,6 +1143,7 @@
             y: { grid: { display: false }, ticks: { color: colors.text } }
           },
           plugins: {
+            targetValueLabels: { enabled: true, color: colors.text, decimals: 3 },
             legend: { display: false },
             tooltip: {
               callbacks: {
@@ -1110,7 +1152,7 @@
             }
           }
         },
-        plugins: [greenZonePlugin]
+        plugins: [greenZonePlugin, targetValueLabels]
       });
     }
 
@@ -1136,7 +1178,7 @@
             {
               label: 'Proposed',
               data: propVals,
-              backgroundColor: analysis.rows.map(r => r.isRegulated ? colors.greenBright : colors.amber)
+              backgroundColor: analysis.rows.map(r => /receptacle equipment/i.test(r.label) ? '#cbd5e1' : (r.isRegulated ? colors.greenBright : colors.amber))
             }
           ]
         },
@@ -1152,6 +1194,7 @@
             }
           },
           plugins: {
+            targetValueLabels: { enabled: true, color: colors.text, decimals: 1 },
             legend: { labels: { color: colors.text } },
             tooltip: {
               callbacks: {
@@ -1162,7 +1205,8 @@
               }
             }
           }
-        }
+        },
+        plugins: [targetValueLabels]
       });
     }
 
@@ -1269,10 +1313,11 @@
             }
           },
           plugins: {
+            targetValueLabels: { enabled: true, color: colors.text, decimals: 0 },
             legend: { display: false }
           }
         },
-        plugins: [targetLinePlugin]
+        plugins: [targetLinePlugin, targetValueLabels]
       });
     }
   }
@@ -1313,6 +1358,7 @@
     renderAdjustmentsUI(analysis);
     renderEndUseTable(analysis);
     renderCheckPanels(analysis);
+    polishOtherTargetChecks();
     renderCharts(analysis);
   }
 
@@ -1350,8 +1396,9 @@
     const areaInput = el('targets-conditioned-area');
     if (areaInput) {
       areaInput.addEventListener('change', () => {
-        const val = Math.max(0, Number(areaInput.value) || 0);
+        const val = Math.max(0, parseLocalizedNumber(areaInput.value));
         uiState.netConditionedArea = val;
+        areaInput.value = val > 0 ? fmt(Math.round(val), 0) : '';
         if (!uiState.areaEditedByUser) {
           AREA_TYPES.forEach((t, idx) => { uiState.areaBreakdown[t] = idx === 0 ? val : 0; });
         }
@@ -1398,9 +1445,16 @@
     const dhwInput = el('targets-dhw-factor');
     if (dhwInput) {
       dhwInput.addEventListener('change', () => {
-        const val = Math.min(1.5, Math.max(0, Number(dhwInput.value) || 0));
-        uiState.dhwFactor = val;
-        dhwInput.value = val.toFixed(2);
+        const cop = Number(dhwInput.value);
+        if (!Number.isFinite(cop) || cop <= 0) {
+          dhwInput.setCustomValidity('Overall system COP must be greater than zero.');
+          dhwInput.reportValidity();
+          dhwInput.value = (1 / uiState.dhwFactor).toFixed(2);
+          return;
+        }
+        dhwInput.setCustomValidity('');
+        uiState.dhwFactor = 1 / cop;
+        dhwInput.value = cop.toFixed(2);
         renderAllCalculations();
       });
     }

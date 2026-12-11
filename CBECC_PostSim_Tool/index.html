@@ -13,7 +13,7 @@
 <script src="assets/chart.umd.min.js"></script>
 <!-- SheetJS for Native Excel (.xlsx) Export (offline local bundle) -->
 <script src="assets/xlsx.full.min.js"></script>
-<link href="index.css?v=2.7" rel="stylesheet"/>
+<link href="index.css?v=3.2" rel="stylesheet"/>
 </head>
 <body class="light-theme">
 <!-- Top O'Brien360 Multi-color Brand Accent Stripe -->
@@ -565,7 +565,7 @@
 </div>
 <div class="utility-cost-field">
 <label for="targets-conditioned-area">Net Conditioned Area (ft²)</label>
-<input id="targets-conditioned-area" min="0" placeholder="From loaded model" step="1" type="number"/>
+<input id="targets-conditioned-area" inputmode="numeric" placeholder="From loaded model" type="text"/>
 </div>
 </div>
 </div>
@@ -642,8 +642,8 @@
 <span class="subcard-hint">Heat pump DHW modeled as electric resistance</span>
 </div>
 <div class="utility-cost-field">
-<label for="targets-dhw-factor">Adjustment Factor (0.00 – 1.50)</label>
-<input id="targets-dhw-factor" max="1.5" min="0" step="0.01" type="number" value="1.00"/>
+<label for="targets-dhw-factor">Overall System COP</label>
+<input id="targets-dhw-factor" min="0.01" step="0.01" type="number" value="1.00"/>
 </div>
 <p class="targets-adj-note" id="targets-dhw-note">Applied only to proposed Service Water Heating electricity.</p>
 </div>
@@ -724,7 +724,7 @@
 <span class="table-subtitle">Performance vs. target, end-use intensity comparison, and path to target</span>
 </div>
 <div class="targets-charts-grid">
-<div class="targets-chart-box targets-chart-wide">
+<div class="targets-chart-box">
 <h4>Performance vs. Target</h4>
 <div class="targets-canvas-wrap targets-canvas-short">
 <canvas id="targets-chart-performance"></canvas>
@@ -777,7 +777,7 @@
 </div>
 </div>
 </div>
-<script src="targets_module.js?v=1.0"></script>
+<script src="targets_module.js?v=1.7"></script>
 <script src="qc_module.js?v=1.4"></script>
 <script src="reports_module.js?v=1.5"></script>
 <script src="app.js?v=3.1"></script>
